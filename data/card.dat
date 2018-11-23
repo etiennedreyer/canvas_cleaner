@@ -1,6 +1,4 @@
-file1: /Users/Ets/Documents/Stelzer/Dilepton/Leptoquark/eventPlots/events_ee_500.root
-file2: /Users/Ets/Documents/Stelzer/Dilepton/Leptoquark/eventPlots/events_ee_1000.root
-file3: /Users/Ets/Documents/Stelzer/Dilepton/Leptoquark/eventPlots/events_ee_3000.root
+file: /Users/Ets/Documents/Stelzer/Dilepton/Leptoquark/eventPlots/events_ee_500.root
 name: can_m_ll
 logy: 1
 titley: Events

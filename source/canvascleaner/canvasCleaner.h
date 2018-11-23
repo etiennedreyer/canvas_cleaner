@@ -1,0 +1,30 @@
+#ifndef __HEAD_H__
+#define __HEAD_H__
+
+#include <stdlib.h>
+#include <string>
+#include <iostream>
+#include <vector>
+
+#include <TStyle.h>
+#include "TROOT.h"
+#include "TEnv.h"
+#include "TFile.h"
+#include "TH1.h"
+#include "TObjArray.h"
+#include "TClass.h"
+#include "TMath.h"
+#include "TLatex.h"
+#include "TObject.h"
+#include "TLegend.h"
+#include "TCanvas.h"
+
+#include "AtlasStyle.h"
+#include "AtlasLabels.h"
+
+using namespace std;
+
+TCanvas* canvasCombiner(TObjArray*);
+TCanvas* canvasCleaner(TString,int);
+
+#endif

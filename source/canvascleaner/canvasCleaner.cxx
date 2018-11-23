@@ -1,0 +1,216 @@
+#include "canvasCleaner.h"
+
+using namespace std;
+
+int main(int argc, char* argv[] )
+{
+    TObjArray* canArray = new TObjArray();
+    TCanvas* canvas = 0;
+
+    for (int i=0; i<argc; i++)
+    {
+        TString card = string(argv[i]);
+        if(card.EndsWith(".dat")) canvas = canvasCleaner(card,0);
+        if(argc > 2 && canvas) canArray->Add(canvas->Clone());
+    }
+    if(argc > 2 && canArray->GetEntries() > 1) canvas = canvasCombiner(canArray);
+
+    TString card = argv[1];
+    TEnv env(card);
+
+    TString atlas = env.GetValue("atlas","");
+    double atlasx = env.GetValue("atlasx",0.2);
+    double atlasy = env.GetValue("atlasy",0.85);
+
+    if     (atlas=="Work in Progress") ATLASLabel(atlasx,atlasy,"Work in Progress");
+    else if(atlas=="Internal")         ATLASLabel(atlasx,atlasy,"Internal");
+    else if(atlas=="Preliminary")      ATLASLabel(atlasx,atlasy,"Preliminary");
+    else if(atlas=="Simulation")       ATLASLabel(atlasx,atlasy,"Simulation");
+
+    TLatex latex;
+    latex.SetTextFont(42);
+    latex.SetTextColor(1);
+    latex.SetTextSize(0.045);
+    if(env.Defined("latex"))    latex.DrawLatexNDC(env.GetValue("latexx",0.6), env.GetValue("latexy",0.85), env.GetValue("latex","#sqrt{s} = 13 TeV, 36.1 fb^{-1}"));
+    if(env.Defined("sublatex")) latex.DrawLatexNDC(env.GetValue("sublatexx",0.6), env.GetValue("sublatexy",0.8), env.GetValue("sublatex","Z'#rightarrow #mu#mu"));
+
+    TString write = card;
+    write.ReplaceAll(".dat","");
+
+    cout << "\n\nWriting to file " << write << ".pdf \n\tand " << write << ".root" << endl;
+    canvas->Print(write+".pdf","pdf");
+    TFile* outFile = new TFile(write+".root","recreate");
+    outFile->cd();
+    canvas->Write();
+
+    return 0;
+}
+
+TCanvas* canvasCleaner(TString card, int dummy)
+{
+    if(card=="") exit(0);
+    TEnv env(card);
+
+    TFile* file = new TFile(env.GetValue("file",""),"read");
+    if(file->IsZombie())
+    {
+        cout << "File " << env.GetValue("file","") << " does not exist!" << endl;
+        exit(0);
+    }
+    else cout << "Opening file " << env.GetValue("file","") << endl;
+    if(!file->Get(env.GetValue("name","")))
+    {
+        cout << "Canvas " << env.GetValue("name","") << " does not exist!" << endl;
+        exit(0);
+    }
+    else cout << "Found canvas " << env.GetValue("name","") << endl;
+    TCanvas* canvas = (TCanvas*)file->Get(env.GetValue("name",""))->Clone();
+
+    //gStyle->Reset();
+    gROOT->Reset();
+    SetAtlasStyle();
+
+    canvas->UseCurrentStyle();
+
+    gPad->SetLogx(env.GetValue("logx",0));
+    gPad->SetLogy(env.GetValue("logy",0));
+
+    canvas->Modified();
+
+    TObject *obj;
+    
+    TIter next(canvas->GetListOfPrimitives());
+
+    int i = 1;
+
+    while ((obj=next()))
+    {
+    	cout << "Reading: " << obj->GetName() << endl;
+    	if (obj->InheritsFrom("TH1")) 
+	{
+	    cout << "histo: " << obj->GetName() << endl;
+            if(env.Defined("titlex")) ((TH1D*)obj)->GetXaxis()->SetTitle(env.GetValue("titlex",""));
+            if(env.Defined("titley")) ((TH1D*)obj)->GetYaxis()->SetTitle(env.GetValue("titley",""));
+            //if(env.Defined("minx") && env.Defined("maxx")) ((TH1D*)obj)->GetXaxis()->SetRangeUser(env.GetValue("minx",0.),env.GetValue("maxx",1000));
+            if(env.Defined("miny") && env.Defined("maxy")) ((TH1D*)obj)->GetYaxis()->SetRangeUser(env.GetValue("miny",0.01),env.GetValue("maxy",1000));
+            if(env.Defined("linecolor")) ((TH1D*)obj)->SetLineColor((int)env.GetValue("linecolor",1));
+
+            ((TH1D*)obj)->GetXaxis()->SetMoreLogLabels(env.GetValue("moreLogLabelsx",0)==1);
+            ((TH1D*)obj)->GetXaxis()->SetNoExponent(env.GetValue("noExponentx",0)==1);
+
+            i++;
+    	}
+    }
+
+    //TLegend *legend = canvas->BuildLegend(0.62,0.6,0.9,0.85);
+/*
+    TString atlas = env.GetValue("atlas","");
+    double atlasx = env.GetValue("atlasx",0.2);
+    double atlasy = env.GetValue("atlasy",0.85);
+
+    if     (atlas=="Work in Progress") ATLASLabel(atlasx,atlasy,"Work in Progress");
+    else if(atlas=="Internal")         ATLASLabel(atlasx,atlasy,"Internal");
+    else if(atlas=="Preliminary")      ATLASLabel(atlasx,atlasy,"Preliminary");
+    else if(atlas=="Simulation")       ATLASLabel(atlasx,atlasy,"Simulation");
+
+    TLatex latex;
+    latex.SetTextFont(42);
+    latex.SetTextColor(1);
+    latex.SetTextSize(0.045);
+    if(env.Defined("latex"))    latex.DrawLatexNDC(env.GetValue("latexx",0.6), env.GetValue("latexy",0.85), env.GetValue("latex","#sqrt{s} = 13 TeV, 36.1 fb^{-1}"));
+    if(env.Defined("sublatex")) latex.DrawLatexNDC(env.GetValue("sublatexx",0.6), env.GetValue("sublatexy",0.8), env.GetValue("sublatex","Z'#rightarrow #mu#mu"));
+
+    TString write = card;
+    write.ReplaceAll(".dat","");
+
+    canvas->Print(write+".pdf","pdf");
+    TFile* outFile = new TFile(write+".root","recreate");
+    outFile->cd();
+    canvas->Write();
+
+    exit(0);
+*/
+    return canvas;
+}
+
+TCanvas* canvasCombiner(TObjArray* canArray)
+{
+    TCanvas* combinedCanvas = new TCanvas("combinedCanvas","combinedCanvas",800,600);
+    TLegend* combinedLegend = new TLegend(0.65,0.65,0.9,0.9);
+
+    int i=0;
+    int j=0;
+
+    TIter canIter(canArray);
+    while(TCanvas* canvas = (TCanvas*)canIter())
+    {
+        cout << "Looking for objects in the canvas called "<< canvas->GetName() << endl;
+
+        TObject *obj;
+        //canvas->GetListOfPrimitives()->ls();
+        TIter objIter((TObjArray*)canvas->GetListOfPrimitives());
+
+        while (obj = objIter())
+        {
+            TString newName = "";
+
+            if (obj->IsA()->InheritsFrom("TH1"))
+            {
+                newName = "hist_" + TString::Itoa(i,10) + "_" + TString::Itoa(i,10);
+                cout << "TH1: " << obj->GetName() << " --> " << newName << endl;
+                ((TH1D*)obj)->SetName(newName);
+                combinedCanvas->cd();
+                ((TH1D*)obj)->Draw(i==0 && j==0 ? "h" : "h same");
+                combinedLegend->AddEntry(obj->GetName(),obj->GetName(), "L");
+            }
+/*
+            else if (obj->IsA()->InheritsFrom("TMultiGraph"))
+            {
+                cout << "TMultiGraph: " << obj->GetName() << " --> " << "multiGraph_" << TString::Itoa(nCurves,10) << endl;
+                TGraph* mgDweller;
+                TIter mgNext(((TMultiGraph*)obj)->GetListOfGraphs());
+                while ((mgDweller=(TGraph*)mgNext()))
+                {
+                    cout << "TGraph: " << obj->GetName() << " --> " << "graph_" << TString::Itoa(nCurves,10) << endl;
+                    mgDweller->SetName("graph_" + TString::Itoa(nCurves,10) + "_from_" + files[fileIndex]);
+                    mgDweller->SetMarkerColor(gStyle->GetColorPalette(nCurves*nColors/files.size()));
+                    mgDweller->SetLineColor(gStyle->GetColorPalette(nCurves*nColors/files.size()));
+                    mgDweller->GetXaxis()->SetLimits(1.5,6.5);
+                    combinedCanvas->cd();
+                    if(((TGraph*)obj)->GetN()!=0)
+                    {
+                        mgDweller->Draw(graphDrawOpt);
+                        nCurves++;
+                        combinedLegend->AddEntry(obj->GetName(),obj->GetName(), "L");
+                    }
+                    graphDrawOpt="same";
+                }
+            }
+            else if (obj->IsA()->InheritsFrom("TGraph"))
+            {
+                cout << "TGraph: " << obj->GetName() << " --> " << "graph_" << TString::Itoa(nCurves,10) << "_from_" << files[fileIndex] << endl;
+                ((TGraph*)obj)->SetName("graph_" + TString::Itoa(nCurves,10) + "_from_" + files[fileIndex]);
+                ((TGraph*)obj)->SetMarkerColor(gStyle->GetColorPalette(nCurves*nColors/files.size()));
+                ((TGraph*)obj)->SetLineColor(gStyle->GetColorPalette(nCurves*nColors/files.size()));
+                //((TGraph*)obj)->GetXaxis()->SetLimits(1.5,6.5);
+                combinedCanvas->cd();
+                if(((TGraph*)obj)->GetN()!=0)
+                {
+                    ((TGraph*)obj)->Draw(graphDrawOpt);
+                    nCurves++;
+                    combinedLegend->AddEntry(obj->GetName(),obj->GetName(), "L");
+                }
+                graphDrawOpt="same";
+            }
+*/
+            else
+            {
+                cout << "TObject: " << obj->GetName() << endl;
+            }
+        }
+    }
+
+    combinedLegend->Draw();
+
+    return combinedCanvas;
+}

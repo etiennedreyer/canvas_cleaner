@@ -1,0 +1,17 @@
+setupATLAS
+lsetup root
+asetup AnalysisBase,21.2.27,here
+
+#Build the project
+mkdir -p build
+cd build
+rm CMakeCache.txt
+#If using local install, use the following line instead:
+cmake ../source/canvascleaner
+#cmake ../source
+make
+
+#Ready to run
+cd ..
+echo
+echo 'canvascleaner ready to run using ./build/x86_64-slc6-gcc62-opt/bin/canvascleaner (or ./build/canvascleaner if local)'
