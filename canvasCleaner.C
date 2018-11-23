@@ -33,13 +33,15 @@ void canvasCleaner(std::string card)
     	if (obj->InheritsFrom("TH1")) 
 	{
 	    cout << "histo: " << obj->GetName() << endl;
-            if(env.GetValue("titlex","")!="") ((TH1D*)obj)->GetXaxis()->SetTitle(env.GetValue("titlex",""));
-            if(env.GetValue("titley","")!="") ((TH1D*)obj)->GetYaxis()->SetTitle(env.GetValue("titley",""));
+            if(env.Defined("titlex")) ((TH1D*)obj)->GetXaxis()->SetTitle(env.GetValue("titlex",""));
+            if(env.Defined("titley")) ((TH1D*)obj)->GetYaxis()->SetTitle(env.GetValue("titley",""));
+            if(env.Defined("minx") && env.Defined("xmax")) ((TH1D*)obj)->GetXaxis()->SetLimits(env.GetValue("minx",0.),env.GetValue("maxx",1000));
+            if(env.Defined("miny") && env.Defined("ymax")) ((TH1D*)obj)->GetYaxis()->SetRangeUser(env.GetValue("miny",0.01),env.GetValue("maxy",1000));
+            if(env.Defined("linecolor")) ((TH1D*)obj)->SetLineColor((int)env.GetValue("linecolor",1));
 
             ((TH1D*)obj)->GetXaxis()->SetMoreLogLabels(env.GetValue("moreLogLabelsx",0)==1);
             ((TH1D*)obj)->GetXaxis()->SetNoExponent(env.GetValue("noExponentx",0)==1);
 
-            if(env.Defined("ymin") && env.Defined("ymax")) ((TH1D*)obj)->GetYaxis()->SetRangeUser(env.GetValue("ymin",0.01),env.GetValue("ymax",1000));
 
             i++;
     	}
@@ -47,12 +49,20 @@ void canvasCleaner(std::string card)
 
     //TLegend *legend = canvas->BuildLegend(0.62,0.6,0.9,0.85);
 
-    ATLASLabel(0.2,0.85,"Preliminary");
+    TString atlas = env.GetValue("atlas","");
+    double atlasx = env.GetValue("atlasx",0.2);
+    double atlasy = env.GetValue("atlasy",0.85);
+
+    if     (atlas=="Work in Progress") ATLASLabel(atlasx,atlasy,"Work in Progress");
+    else if(atlas=="Internal")         ATLASLabel(atlasx,atlasy,"Internal");
+    else if(atlas=="Preliminary")      ATLASLabel(atlasx,atlasy,"Preliminary");
+    else if(atlas=="Simulation")       ATLASLabel(atlasx,atlasy,"Simulation");
+
     TLatex latex;
     latex.SetTextFont(42);
     latex.SetTextColor(1);
     latex.SetTextSize(0.045);
-    latex.DrawLatexNDC(0.6, 0.85, "#sqrt{s} = 13 TeV, 36.1 fb^{-1}");
+    latex.DrawLatexNDC(env.GetValue("latexx",0.6), env.GetValue("latexy",0.85), env.GetValue("latex","#sqrt{s} = 13 TeV, 36.1 fb^{-1}"));
 
     canvas->Print("outCanvas.pdf","pdf");
     TFile* outFile = new TFile("outCanvas.root","recreate");

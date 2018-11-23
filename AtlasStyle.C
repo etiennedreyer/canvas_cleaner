@@ -80,7 +80,7 @@ TStyle* AtlasStyle()
   atlasStyle->SetEndErrorSize(0.);
 
   // do not display any of the standard histogram decorations
-  //atlasStyle->SetOptTitle(0);
+  atlasStyle->SetOptTitle(0);
   //atlasStyle->SetOptStat(1111);
   atlasStyle->SetOptStat(0);
   //atlasStyle->SetOptFit(1111);

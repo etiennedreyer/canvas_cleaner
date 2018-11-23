@@ -1,2 +1,13 @@
 file: /Users/Ets/Documents/Stelzer/Dilepton/Leptoquark/eventPlots/events_ee_3000.root
 name: can_m_ll
+logy: 1
+titley: Events
+titlex: m_{ll} [GeV]
+miny: 0.1
+maxy: 5000
+linecolor: 2
+atlas: Simulation
+atlasx: 0.6
+latex: tchan LQ_{U1}\rightarrow ee
+latexx: 0.6
+latexy: 0.75
