@@ -2,19 +2,44 @@
 #include "AtlasLabels.C"
 #include <iostream>
 
-void canvasCleaner(std::string card)
+void canvasCleaner(std::string cardArg, std::string pathArg="", std::string writeArg="")
 {
-    TEnv env(TString(card).Data());
 
-    gStyle->Reset();
+    TString card = TString(cardArg).Data();
+    TString path = TString(pathArg).Data();
+    TString write = TString(writeArg).Data();
+    if(write=="") write = "outFile";
+
+    TEnv env(card);
+
+    if(path=="")
+    {
+        int i=1;
+        if(env.Defined("file"))
+        {
+            return canvasCleaner(cardArg,env.GetValue("file",""));
+        }
+        else while(env.Defined("file"+TString::Itoa(i,10)))
+        {
+            TString ithPath = env.GetValue("file"+TString::Itoa(i,10),"");
+            if(ithPath!="")
+            {
+                cout << "Opening file"<<TString::Itoa(i,10)<<": "<<ithPath<<endl;
+                canvasCleaner(cardArg,ithPath.Data(),TString(write + "_" + TString::Itoa(i,10)).Data());
+            }
+            i++;
+        }
+        return;
+    }
+
+    TFile* file = new TFile(path,"read");
+    TCanvas* canvas = file->IsZombie() ? 0 : (TCanvas*)file->Get(env.GetValue("name",""))->Clone();
+
+    //gStyle->Reset();
     gROOT->Reset();
     SetAtlasStyle();
 
-    int logx = 0;
-    int logy = 1;
-
-    TFile* file = TFile::Open(env.GetValue("file",""));
-    TCanvas* canvas = (TCanvas*)file->Get(env.GetValue("name",""))->Clone();
+    canvas->UseCurrentStyle();
 
     gPad->SetLogx(env.GetValue("logx",0));
     gPad->SetLogy(env.GetValue("logy",0));
@@ -64,8 +89,8 @@ void canvasCleaner(std::string card)
     latex.SetTextSize(0.045);
     latex.DrawLatexNDC(env.GetValue("latexx",0.6), env.GetValue("latexy",0.85), env.GetValue("latex","#sqrt{s} = 13 TeV, 36.1 fb^{-1}"));
 
-    canvas->Print("outCanvas.pdf","pdf");
-    TFile* outFile = new TFile("outCanvas.root","recreate");
+    canvas->Print(write+".pdf","pdf");
+    TFile* outFile = new TFile(write+".root","recreate");
     outFile->cd();
     canvas->Write();
 
