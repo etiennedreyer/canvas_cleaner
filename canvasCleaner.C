@@ -8,7 +8,11 @@ void canvasCleaner(std::string cardArg, std::string pathArg="", std::string writ
     TString card = TString(cardArg).Data();
     TString path = TString(pathArg).Data();
     TString write = TString(writeArg).Data();
-    if(write=="") write = "outFile";
+    if(write=="")
+    {
+        write = card;
+        write.ReplaceAll(".dat","");
+    }
 
     TEnv env(card);
 
@@ -33,7 +37,17 @@ void canvasCleaner(std::string cardArg, std::string pathArg="", std::string writ
     }
 
     TFile* file = new TFile(path,"read");
-    TCanvas* canvas = file->IsZombie() ? 0 : (TCanvas*)file->Get(env.GetValue("name",""))->Clone();
+    if(file->IsZombie())
+    {
+        cout << "File " << path << " does not exist!" << endl;
+        exit(0);
+    }
+    if(!file->Get(env.GetValue("name","")))
+    {
+        cout << "Canvas " << env.GetValue("name","") << " does not exist!" << endl;
+        exit(0);
+    }
+    TCanvas* canvas = (TCanvas*)file->Get(env.GetValue("name",""))->Clone();
 
     //gStyle->Reset();
     gROOT->Reset();
@@ -60,8 +74,8 @@ void canvasCleaner(std::string cardArg, std::string pathArg="", std::string writ
 	    cout << "histo: " << obj->GetName() << endl;
             if(env.Defined("titlex")) ((TH1D*)obj)->GetXaxis()->SetTitle(env.GetValue("titlex",""));
             if(env.Defined("titley")) ((TH1D*)obj)->GetYaxis()->SetTitle(env.GetValue("titley",""));
-            if(env.Defined("minx") && env.Defined("xmax")) ((TH1D*)obj)->GetXaxis()->SetLimits(env.GetValue("minx",0.),env.GetValue("maxx",1000));
-            if(env.Defined("miny") && env.Defined("ymax")) ((TH1D*)obj)->GetYaxis()->SetRangeUser(env.GetValue("miny",0.01),env.GetValue("maxy",1000));
+            if(env.Defined("minx") && env.Defined("maxx")) ((TH1D*)obj)->GetXaxis()->SetLimits(env.GetValue("minx",0.),env.GetValue("maxx",1000));
+            if(env.Defined("miny") && env.Defined("maxy")) ((TH1D*)obj)->GetYaxis()->SetRangeUser(env.GetValue("miny",0.01),env.GetValue("maxy",1000));
             if(env.Defined("linecolor")) ((TH1D*)obj)->SetLineColor((int)env.GetValue("linecolor",1));
 
             ((TH1D*)obj)->GetXaxis()->SetMoreLogLabels(env.GetValue("moreLogLabelsx",0)==1);
@@ -87,11 +101,13 @@ void canvasCleaner(std::string cardArg, std::string pathArg="", std::string writ
     latex.SetTextFont(42);
     latex.SetTextColor(1);
     latex.SetTextSize(0.045);
-    latex.DrawLatexNDC(env.GetValue("latexx",0.6), env.GetValue("latexy",0.85), env.GetValue("latex","#sqrt{s} = 13 TeV, 36.1 fb^{-1}"));
+    if(env.Defined("latex"))    latex.DrawLatexNDC(env.GetValue("latexx",0.6), env.GetValue("latexy",0.85), env.GetValue("latex","#sqrt{s} = 13 TeV, 36.1 fb^{-1}"));
+    if(env.Defined("sublatex")) latex.DrawLatexNDC(env.GetValue("sublatexx",0.6), env.GetValue("sublatexy",0.8), env.GetValue("sublatex","Z'#rightarrow #mu#mu"));
 
     canvas->Print(write+".pdf","pdf");
     TFile* outFile = new TFile(write+".root","recreate");
     outFile->cd();
     canvas->Write();
 
+    exit(0);
 }
