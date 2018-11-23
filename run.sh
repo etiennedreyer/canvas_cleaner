@@ -1,1 +1,1 @@
-root -b 'canvasCleaner.C("card.dat")'
+root -b 'canvasCleaner.C("data/card.dat")'
