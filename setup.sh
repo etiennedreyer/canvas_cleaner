@@ -7,8 +7,8 @@ mkdir -p build
 cd build
 rm CMakeCache.txt
 #If using local install, use the following line instead:
-cmake ../source/canvascleaner
-#cmake ../source
+#cmake ../source/canvascleaner
+cmake ../source
 make
 
 #Ready to run

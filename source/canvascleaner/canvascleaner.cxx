@@ -1,4 +1,4 @@
-#include "canvasCleaner.h"
+#include "canvascleaner.h"
 
 using namespace std;
 
@@ -10,10 +10,10 @@ int main(int argc, char* argv[] )
     for (int i=0; i<argc; i++)
     {
         TString card = string(argv[i]);
-        if(card.EndsWith(".dat")) canvas = canvasCleaner(card,0);
+        if(card.EndsWith(".dat")) canvas = canvascleaner(card,0);
         if(argc > 2 && canvas) canArray->Add(canvas->Clone());
     }
-    if(argc > 2 && canArray->GetEntries() > 1) canvas = canvasCombiner(canArray);
+    if(argc > 2 && canArray->GetEntries() > 1) canvas = canvascombiner(canArray);
 
     TString card = argv[1];
     TEnv env(card);
@@ -46,7 +46,7 @@ int main(int argc, char* argv[] )
     return 0;
 }
 
-TCanvas* canvasCleaner(TString card, int dummy)
+TCanvas* canvascleaner(TString card, int dummy)
 {
     if(card=="") exit(0);
     TEnv env(card);
@@ -133,7 +133,7 @@ TCanvas* canvasCleaner(TString card, int dummy)
     return canvas;
 }
 
-TCanvas* canvasCombiner(TObjArray* canArray)
+TCanvas* canvascombiner(TObjArray* canArray)
 {
     TCanvas* combinedCanvas = new TCanvas("combinedCanvas","combinedCanvas",800,600);
     TLegend* combinedLegend = new TLegend(0.65,0.65,0.9,0.9);
