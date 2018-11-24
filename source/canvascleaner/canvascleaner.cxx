@@ -11,12 +11,21 @@ int main(int argc, char* argv[] )
     {
         TString card = string(argv[i]);
         if(card.EndsWith(".dat")) canvas = canvascleaner(card,0);
-        if(argc > 2 && canvas) canArray->Add(canvas->Clone());
+        if(argc > 2 && canvas)
+        {
+            canvas->SetName(TString(canvas->GetName())+"_"+TString::Itoa(i,10));
+            cout << "pushing back " << canvas->GetName() << endl;
+            canArray->Add(canvas->Clone());
+        }
     }
     if(argc > 2 && canArray->GetEntries() > 1) canvas = canvascombiner(canArray);
 
     TString card = argv[1];
     TEnv env(card);
+
+    gPad->SetLogx(env.GetValue("logx",0));
+    gPad->SetLogy(env.GetValue("logy",0));
+    canvas->Modified();
 
     TString atlas = env.GetValue("atlas","");
     double atlasx = env.GetValue("atlasx",0.2);
@@ -72,10 +81,9 @@ TCanvas* canvascleaner(TString card, int dummy)
 
     canvas->UseCurrentStyle();
 
-    gPad->SetLogx(env.GetValue("logx",0));
-    gPad->SetLogy(env.GetValue("logy",0));
-
-    canvas->Modified();
+    //gPad->SetLogx(env.GetValue("logx",0));
+    //gPad->SetLogy(env.GetValue("logy",0));
+    //canvas->Modified();
 
     TObject *obj;
     
@@ -136,12 +144,12 @@ TCanvas* canvascleaner(TString card, int dummy)
 TCanvas* canvascombiner(TObjArray* canArray)
 {
     TCanvas* combinedCanvas = new TCanvas("combinedCanvas","combinedCanvas",800,600);
-    TLegend* combinedLegend = new TLegend(0.65,0.65,0.9,0.9);
-
-    int i=0;
-    int j=0;
+    TLegend* combinedLegend = new TLegend(0.25,0.65,0.45,0.9);
+    combinedLegend->SetBorderSize(0); combinedLegend->SetFillStyle(0); combinedLegend->SetTextFont(42); combinedLegend->SetTextSize(0.045);
 
     TIter canIter(canArray);
+
+    int i=0;
     while(TCanvas* canvas = (TCanvas*)canIter())
     {
         cout << "Looking for objects in the canvas called "<< canvas->GetName() << endl;
@@ -150,6 +158,7 @@ TCanvas* canvascombiner(TObjArray* canArray)
         //canvas->GetListOfPrimitives()->ls();
         TIter objIter((TObjArray*)canvas->GetListOfPrimitives());
 
+        int j=0;
         while (obj = objIter())
         {
             TString newName = "";
@@ -207,7 +216,11 @@ TCanvas* canvascombiner(TObjArray* canArray)
             {
                 cout << "TObject: " << obj->GetName() << endl;
             }
+
+            j++;
         }
+
+        i++;
     }
 
     combinedLegend->Draw();
