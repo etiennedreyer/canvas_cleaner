@@ -116,9 +116,11 @@ TCanvas* canvascleaner(TString card, int dummy)
 	    cout << "histo: " << obj->GetName() << endl;
             if(env.Defined("titlex")) ((TH1D*)obj)->GetXaxis()->SetTitle(env.GetValue("titlex",""));
             if(env.Defined("titley")) ((TH1D*)obj)->GetYaxis()->SetTitle(env.GetValue("titley",""));
-            //if(env.Defined("minx") && env.Defined("maxx")) ((TH1D*)obj)->GetXaxis()->SetRangeUser(env.GetValue("minx",0.),env.GetValue("maxx",1000));
+            if(env.Defined("minx") && env.Defined("maxx")) ((TH1D*)obj)->GetXaxis()->SetRangeUser(env.GetValue("minx",0.),env.GetValue("maxx",1000));
             if(env.Defined("miny") && env.Defined("maxy")) ((TH1D*)obj)->GetYaxis()->SetRangeUser(env.GetValue("miny",0.01),env.GetValue("maxy",1000));
+            if(env.Defined("miny") && env.Defined("maxy")) ((TH1D*)obj)->GetYaxis()->SetLimits(env.GetValue("miny",0.01),env.GetValue("maxy",1000));
             if(env.Defined("linecolor")) ((TH1D*)obj)->SetLineColor((int)env.GetValue("linecolor",1));
+            if(env.Defined("markersize")) ((TH1D*)obj)->SetMarkerSize((int)env.GetValue("markersize",1));
 
             ((TH1D*)obj)->GetXaxis()->SetMoreLogLabels(env.GetValue("moreLogLabelsx",0)==1);
             ((TH1D*)obj)->GetXaxis()->SetNoExponent(env.GetValue("noExponentx",0)==1);
@@ -182,8 +184,8 @@ TCanvas* canvascombiner(TObjArray* canArray)
 
             if (obj->IsA()->InheritsFrom("TH1"))
             {
-                //newName = "hist_" + TString::Itoa(i,10) + "_" + TString::Itoa(i,10);
-                newName = "M_{LQ} = " + TString(canvas->GetName()).ReplaceAll("canvas_","") + " GeV";
+                newName = "hist_" + TString::Itoa(i,10) + "_" + TString::Itoa(i,10);
+                //newName = "M_{LQ} = " + TString(canvas->GetName()).ReplaceAll("canvas_","") + " GeV";
                 cout << "TH1: " << obj->GetName() << " --> " << newName << endl;
                 ((TH1D*)obj)->SetName(newName);
                 combinedCanvas->cd();
