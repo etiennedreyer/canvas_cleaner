@@ -13,7 +13,10 @@ int main(int argc, char* argv[] )
         if(card.EndsWith(".dat")) canvas = canvascleaner(card,0);
         if(argc > 2 && canvas)
         {
-            canvas->SetName(TString(canvas->GetName())+"_"+TString::Itoa(i,10));
+            //canvas->SetName(TString(canvas->GetName())+"_"+TString::Itoa(i,10));
+            //Following two lines specific to overlaying masses
+            TString mass = card.Contains("500") ? "500" : card.Contains("1000") ? "1000" : card.Contains("3000") ? "3000" : "";
+            canvas->SetName("canvas_" + mass);
             cout << "pushing back " << canvas->GetName() << endl;
             canArray->Add(canvas->Clone());
         }
@@ -60,6 +63,8 @@ TCanvas* canvascleaner(TString card, int dummy)
     if(card=="") exit(0);
     TEnv env(card);
 
+    TCanvas* canvas = 0;
+
     TFile* file = new TFile(env.GetValue("file",""),"read");
     if(file->IsZombie())
     {
@@ -67,13 +72,25 @@ TCanvas* canvascleaner(TString card, int dummy)
         exit(0);
     }
     else cout << "Opening file " << env.GetValue("file","") << endl;
+
     if(!file->Get(env.GetValue("name","")))
     {
-        cout << "Canvas " << env.GetValue("name","") << " does not exist!" << endl;
+        cout << "Object " << env.GetValue("name","") << " does not exist!" << endl;
         exit(0);
     }
-    else cout << "Found canvas " << env.GetValue("name","") << endl;
-    TCanvas* canvas = (TCanvas*)file->Get(env.GetValue("name",""))->Clone();
+    else if(file->Get(env.GetValue("name",""))->InheritsFrom("TCanvas"))
+    {
+        cout << "Found canvas " << env.GetValue("name","") << endl;
+        canvas = (TCanvas*)file->Get(env.GetValue("name",""))->Clone();
+    }
+    else if(file->Get(env.GetValue("name",""))->InheritsFrom("TH1"))
+    {
+        cout << "Found histogram " << env.GetValue("name","") << endl;
+        TH1D* histogram = (TH1D*)file->Get(env.GetValue("name",""))->Clone();
+        histogram->SetDirectory(0);
+        canvas = new TCanvas("canvas_"+TString(env.GetValue("name","")),"canvas_"+TString(env.GetValue("name","")),800,600);
+        histogram->Draw("h");
+    }
 
     //gStyle->Reset();
     gROOT->Reset();
@@ -144,8 +161,8 @@ TCanvas* canvascleaner(TString card, int dummy)
 TCanvas* canvascombiner(TObjArray* canArray)
 {
     TCanvas* combinedCanvas = new TCanvas("combinedCanvas","combinedCanvas",800,600);
-    TLegend* combinedLegend = new TLegend(0.25,0.65,0.45,0.9);
-    combinedLegend->SetBorderSize(0); combinedLegend->SetFillStyle(0); combinedLegend->SetTextFont(42); combinedLegend->SetTextSize(0.045);
+    TLegend* combinedLegend = new TLegend(0.22,0.7,0.42,0.9);
+    combinedLegend->SetBorderSize(0); combinedLegend->SetFillStyle(0); combinedLegend->SetTextFont(42); combinedLegend->SetTextSize(0.040);
 
     TIter canIter(canArray);
 
@@ -165,14 +182,16 @@ TCanvas* canvascombiner(TObjArray* canArray)
 
             if (obj->IsA()->InheritsFrom("TH1"))
             {
-                newName = "hist_" + TString::Itoa(i,10) + "_" + TString::Itoa(i,10);
+                //newName = "hist_" + TString::Itoa(i,10) + "_" + TString::Itoa(i,10);
+                newName = "M_{LQ} = " + TString(canvas->GetName()).ReplaceAll("canvas_","") + " GeV";
                 cout << "TH1: " << obj->GetName() << " --> " << newName << endl;
                 ((TH1D*)obj)->SetName(newName);
                 combinedCanvas->cd();
                 ((TH1D*)obj)->Draw(i==0 && j==0 ? "h" : "h same");
                 combinedLegend->AddEntry(obj->GetName(),obj->GetName(), "L");
             }
-/*
+
+/*          //////TGraphs not supported yet, but could be!
             else if (obj->IsA()->InheritsFrom("TMultiGraph"))
             {
                 cout << "TMultiGraph: " << obj->GetName() << " --> " << "multiGraph_" << TString::Itoa(nCurves,10) << endl;
