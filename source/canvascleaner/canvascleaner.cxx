@@ -91,6 +91,13 @@ TCanvas* canvascleaner(TString card, int dummy)
         canvas = new TCanvas("canvas_"+TString(env.GetValue("name","")),"canvas_"+TString(env.GetValue("name","")),800,600);
         histogram->Draw("h");
     }
+    else if(file->Get(env.GetValue("name",""))->InheritsFrom("TGraph"))
+    {
+        cout << "Found graph " << env.GetValue("name","") << endl;
+        TGraph* graph = (TGraph*)file->Get(env.GetValue("name",""))->Clone();
+        canvas = new TCanvas("canvas_"+TString(env.GetValue("name","")),"canvas_"+TString(env.GetValue("name","")),800,600);
+        graph->Draw("apl");
+    }
 
     //gStyle->Reset();
     gROOT->Reset();
@@ -103,7 +110,8 @@ TCanvas* canvascleaner(TString card, int dummy)
     //canvas->Modified();
 
     TObject *obj;
-    
+   
+    canvas->GetListOfPrimitives()->ls();
     TIter next(canvas->GetListOfPrimitives());
 
     int i = 1;
@@ -111,9 +119,10 @@ TCanvas* canvascleaner(TString card, int dummy)
     while ((obj=next()))
     {
     	cout << "Reading: " << obj->GetName() << endl;
-    	if (obj->InheritsFrom("TH1")) 
+    	if (obj->InheritsFrom("TH1"))
 	{
 	    cout << "histo: " << obj->GetName() << endl;
+            ((TH1D*)obj)->SetDirectory(0);
             if(env.Defined("titlex")) ((TH1D*)obj)->GetXaxis()->SetTitle(env.GetValue("titlex",""));
             if(env.Defined("titley")) ((TH1D*)obj)->GetYaxis()->SetTitle(env.GetValue("titley",""));
             if(env.Defined("minx") && env.Defined("maxx")) ((TH1D*)obj)->GetXaxis()->SetRangeUser(env.GetValue("minx",0.),env.GetValue("maxx",1000));
@@ -127,6 +136,22 @@ TCanvas* canvascleaner(TString card, int dummy)
 
             i++;
     	}
+        else if(obj->InheritsFrom("TGraph"))
+        {
+            cout << "graph: " << obj->GetName() << endl;
+            if(env.Defined("titlex")) ((TGraph*)obj)->GetXaxis()->SetTitle(env.GetValue("titlex",""));
+            if(env.Defined("titley")) ((TGraph*)obj)->GetYaxis()->SetTitle(env.GetValue("titley",""));
+            if(env.Defined("minx") && env.Defined("maxx")) ((TGraph*)obj)->GetXaxis()->SetRangeUser(env.GetValue("minx",0.),env.GetValue("maxx",1000));
+            if(env.Defined("miny") && env.Defined("maxy")) ((TGraph*)obj)->GetYaxis()->SetRangeUser(env.GetValue("miny",0.01),env.GetValue("maxy",1000));
+            if(env.Defined("miny") && env.Defined("maxy")) ((TGraph*)obj)->GetYaxis()->SetLimits(env.GetValue("miny",0.01),env.GetValue("maxy",1000));
+            if(env.Defined("linecolor")) ((TGraph*)obj)->SetLineColor((int)env.GetValue("linecolor",1));
+            if(env.Defined("markersize")) ((TGraph*)obj)->SetMarkerSize((int)env.GetValue("markersize",1));
+
+            ((TGraph*)obj)->GetXaxis()->SetMoreLogLabels(env.GetValue("moreLogLabelsx",0)==1);
+            ((TGraph*)obj)->GetXaxis()->SetNoExponent(env.GetValue("noExponentx",0)==1);
+
+            i++;
+        }
     }
 
     //TLegend *legend = canvas->BuildLegend(0.62,0.6,0.9,0.85);
@@ -174,7 +199,7 @@ TCanvas* canvascombiner(TObjArray* canArray)
         cout << "Looking for objects in the canvas called "<< canvas->GetName() << endl;
 
         TObject *obj;
-        //canvas->GetListOfPrimitives()->ls();
+        canvas->GetListOfPrimitives()->ls();
         TIter objIter((TObjArray*)canvas->GetListOfPrimitives());
 
         int j=0;
@@ -192,8 +217,7 @@ TCanvas* canvascombiner(TObjArray* canArray)
                 ((TH1D*)obj)->Draw(i==0 && j==0 ? "h" : "h same");
                 combinedLegend->AddEntry(obj->GetName(),obj->GetName(), "L");
             }
-
-/*          //////TGraphs not supported yet, but could be!
+/*
             else if (obj->IsA()->InheritsFrom("TMultiGraph"))
             {
                 cout << "TMultiGraph: " << obj->GetName() << " --> " << "multiGraph_" << TString::Itoa(nCurves,10) << endl;
@@ -216,23 +240,18 @@ TCanvas* canvascombiner(TObjArray* canArray)
                     graphDrawOpt="same";
                 }
             }
+*/
             else if (obj->IsA()->InheritsFrom("TGraph"))
             {
-                cout << "TGraph: " << obj->GetName() << " --> " << "graph_" << TString::Itoa(nCurves,10) << "_from_" << files[fileIndex] << endl;
-                ((TGraph*)obj)->SetName("graph_" + TString::Itoa(nCurves,10) + "_from_" + files[fileIndex]);
-                ((TGraph*)obj)->SetMarkerColor(gStyle->GetColorPalette(nCurves*nColors/files.size()));
-                ((TGraph*)obj)->SetLineColor(gStyle->GetColorPalette(nCurves*nColors/files.size()));
-                //((TGraph*)obj)->GetXaxis()->SetLimits(1.5,6.5);
+                newName = "graph_" + TString::Itoa(i,10) + "_" + TString::Itoa(i,10);
+                //newName = "M_{LQ} = " + TString(canvas->GetName()).ReplaceAll("canvas_","") + " GeV";
+                cout << "TGraph: " << obj->GetName() << " --> " << newName << endl;
+                ((TGraph*)obj)->SetName(newName);
                 combinedCanvas->cd();
-                if(((TGraph*)obj)->GetN()!=0)
-                {
-                    ((TGraph*)obj)->Draw(graphDrawOpt);
-                    nCurves++;
-                    combinedLegend->AddEntry(obj->GetName(),obj->GetName(), "L");
-                }
-                graphDrawOpt="same";
+                ((TGraph*)obj)->Draw(i==0 && j==0 ? "apl" : "same");
+                combinedLegend->AddEntry(obj->GetName(),obj->GetName(), "L");
             }
-*/
+
             else
             {
                 cout << "TObject: " << obj->GetName() << endl;

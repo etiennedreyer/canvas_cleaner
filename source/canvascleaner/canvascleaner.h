@@ -11,6 +11,7 @@
 #include "TEnv.h"
 #include "TFile.h"
 #include "TH1.h"
+#include "TGraph.h"
 #include "TObjArray.h"
 #include "TClass.h"
 #include "TMath.h"
