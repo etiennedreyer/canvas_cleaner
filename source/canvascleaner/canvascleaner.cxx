@@ -13,10 +13,10 @@ int main(int argc, char* argv[] )
         if(card.EndsWith(".dat")) canvas = canvascleaner(card,0);
         if(argc > 2 && canvas)
         {
-            //canvas->SetName(TString(canvas->GetName())+"_"+TString::Itoa(i,10));
+            canvas->SetName(TString(canvas->GetName())+"_"+TString::Itoa(i,10));
             //Following two lines specific to overlaying masses
-            TString mass = card.Contains("500") ? "500" : card.Contains("1000") ? "1000" : card.Contains("3000") ? "3000" : "";
-            canvas->SetName("canvas_" + mass);
+            //TString mass = card.Contains("500") ? "500" : card.Contains("1000") ? "1000" : card.Contains("3000") ? "3000" : "";
+            //canvas->SetName("canvas_" + mass);
             cout << "pushing back " << canvas->GetName() << endl;
             canArray->Add(canvas->Clone());
         }
@@ -51,9 +51,10 @@ int main(int argc, char* argv[] )
 
     cout << "\n\nWriting to file " << write << ".pdf \n\tand " << write << ".root" << endl;
     canvas->Print(write+".pdf","pdf");
-    TFile* outFile = new TFile(write+".root","recreate");
-    outFile->cd();
-    canvas->Write();
+    canvas->Print(write+".root","root");
+    //TFile* outFile = new TFile(write+".root","recreate");
+    //outFile->cd();
+    //canvas->Write();
 
     return 0;
 }
@@ -141,6 +142,7 @@ TCanvas* canvascleaner(TString card, int dummy)
             cout << "graph: " << obj->GetName() << endl;
             if(env.Defined("titlex")) ((TGraph*)obj)->GetXaxis()->SetTitle(env.GetValue("titlex",""));
             if(env.Defined("titley")) ((TGraph*)obj)->GetYaxis()->SetTitle(env.GetValue("titley",""));
+            if(env.Defined("minx") && env.Defined("maxx")) ((TGraph*)obj)->GetXaxis()->SetLimits(env.GetValue("minx",0.),env.GetValue("maxx",1000));
             if(env.Defined("minx") && env.Defined("maxx")) ((TGraph*)obj)->GetXaxis()->SetRangeUser(env.GetValue("minx",0.),env.GetValue("maxx",1000));
             if(env.Defined("miny") && env.Defined("maxy")) ((TGraph*)obj)->GetYaxis()->SetRangeUser(env.GetValue("miny",0.01),env.GetValue("maxy",1000));
             if(env.Defined("miny") && env.Defined("maxy")) ((TGraph*)obj)->GetYaxis()->SetLimits(env.GetValue("miny",0.01),env.GetValue("maxy",1000));
@@ -216,6 +218,7 @@ TCanvas* canvascombiner(TObjArray* canArray)
                 combinedCanvas->cd();
                 ((TH1D*)obj)->Draw(i==0 && j==0 ? "h" : "h same");
                 combinedLegend->AddEntry(obj->GetName(),obj->GetName(), "L");
+                j++;
             }
 /*
             else if (obj->IsA()->InheritsFrom("TMultiGraph"))
@@ -248,16 +251,15 @@ TCanvas* canvascombiner(TObjArray* canArray)
                 cout << "TGraph: " << obj->GetName() << " --> " << newName << endl;
                 ((TGraph*)obj)->SetName(newName);
                 combinedCanvas->cd();
-                ((TGraph*)obj)->Draw(i==0 && j==0 ? "apl" : "same");
+                ((TGraph*)obj)->Draw(i==0 && j==0 ? "APL" : "same");
                 combinedLegend->AddEntry(obj->GetName(),obj->GetName(), "L");
+                j++;
             }
 
             else
             {
                 cout << "TObject: " << obj->GetName() << endl;
             }
-
-            j++;
         }
 
         i++;
