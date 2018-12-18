@@ -128,10 +128,12 @@ TCanvas* canvascleaner(TString card, int dummy)
             if(env.Defined("titlex")) ((TH1D*)obj)->GetXaxis()->SetTitle(env.GetValue("titlex",""));
             if(env.Defined("titley")) ((TH1D*)obj)->GetYaxis()->SetTitle(env.GetValue("titley",""));
             if(env.Defined("minx") && env.Defined("maxx")) ((TH1D*)obj)->GetXaxis()->SetRangeUser(env.GetValue("minx",0.),env.GetValue("maxx",1000));
-            if(env.Defined("miny") && env.Defined("maxy")) ((TH1D*)obj)->GetYaxis()->SetRangeUser(env.GetValue("miny",0.01),env.GetValue("maxy",1000));
-            if(env.Defined("miny") && env.Defined("maxy")) ((TH1D*)obj)->GetYaxis()->SetLimits(env.GetValue("miny",0.01),env.GetValue("maxy",1000));
+            if(env.Defined("miny")) ((TH1D*)obj)->SetMinimum(env.GetValue("miny",0.01));
+            if(env.Defined("maxy")) ((TH1D*)obj)->SetMaximum(env.GetValue("maxy",1000.));
+            //if(env.Defined("miny") && env.Defined("maxy")) ((TH1D*)obj)->GetYaxis()->SetLimits(env.GetValue("miny",0.01),env.GetValue("maxy",1000));
+            //if(env.Defined("miny") && env.Defined("maxy")) ((TH1D*)obj)->GetYaxis()->SetRangeUser(env.GetValue("miny",0.01),env.GetValue("maxy",1000));
             if(env.Defined("linecolor")) ((TH1D*)obj)->SetLineColor((int)env.GetValue("linecolor",1));
-            if(env.Defined("markersize")) ((TH1D*)obj)->SetMarkerSize((int)env.GetValue("markersize",1));
+            ((TH1D*)obj)->SetMarkerSize((int)env.GetValue("markersize",0));
 
             ((TH1D*)obj)->GetXaxis()->SetMoreLogLabels(env.GetValue("moreLogLabelsx",0)==1);
             ((TH1D*)obj)->GetXaxis()->SetNoExponent(env.GetValue("noExponentx",0)==1);
@@ -146,13 +148,18 @@ TCanvas* canvascleaner(TString card, int dummy)
             if(env.Defined("titley")) ((TGraph*)obj)->GetYaxis()->SetTitle(env.GetValue("titley",""));
             if(env.Defined("minx") && env.Defined("maxx")) ((TGraph*)obj)->GetXaxis()->SetLimits(env.GetValue("minx",0.),env.GetValue("maxx",1000));
             if(env.Defined("minx") && env.Defined("maxx")) ((TGraph*)obj)->GetXaxis()->SetRangeUser(env.GetValue("minx",0.),env.GetValue("maxx",1000));
-            if(env.Defined("miny") && env.Defined("maxy")) ((TGraph*)obj)->GetYaxis()->SetRangeUser(env.GetValue("miny",0.01),env.GetValue("maxy",1000));
+            if(env.Defined("miny")) ((TGraph*)obj)->GetHistogram()->SetMinimum(env.GetValue("miny",0.01));
+            if(env.Defined("maxy")) ((TGraph*)obj)->GetHistogram()->SetMaximum(env.GetValue("maxy",1000));
             if(env.Defined("miny") && env.Defined("maxy")) ((TGraph*)obj)->GetYaxis()->SetLimits(env.GetValue("miny",0.01),env.GetValue("maxy",1000));
+            if(env.Defined("miny") && env.Defined("maxy")) ((TGraph*)obj)->GetYaxis()->SetRangeUser(env.GetValue("miny",0.01),env.GetValue("maxy",1000));
             if(env.Defined("linecolor")) ((TGraph*)obj)->SetLineColor((int)env.GetValue("linecolor",1));
-            if(env.Defined("markersize")) ((TGraph*)obj)->SetMarkerSize((int)env.GetValue("markersize",1));
+            ((TGraph*)obj)->SetMarkerSize((int)env.GetValue("markersize",0));
 
             ((TGraph*)obj)->GetXaxis()->SetMoreLogLabels(env.GetValue("moreLogLabelsx",0)==1);
             ((TGraph*)obj)->GetXaxis()->SetNoExponent(env.GetValue("noExponentx",0)==1);
+
+            canvas->Modified();
+            canvas->Update();
 
             i++;
         }
@@ -194,6 +201,9 @@ TCanvas* canvascombiner(TObjArray* canArray)
     TCanvas* combinedCanvas = new TCanvas("combinedCanvas","combinedCanvas",800,600);
     TLegend* combinedLegend = new TLegend(0.22,0.7,0.42,0.9);
     combinedLegend->SetBorderSize(0); combinedLegend->SetFillStyle(0); combinedLegend->SetTextFont(42); combinedLegend->SetTextSize(0.040);
+
+    double miny = 0.1;
+    double maxy = 1000;
 
     TIter canIter(canArray);
 
