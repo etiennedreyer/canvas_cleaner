@@ -124,6 +124,7 @@ TCanvas* canvascleaner(TString card, int dummy)
 	{
 	    cout << "histo: " << obj->GetName() << endl;
             ((TH1D*)obj)->SetDirectory(0);
+            if(env.Defined("title")) ((TH1D*)obj)->SetTitle(env.GetValue("title",""));
             if(env.Defined("titlex")) ((TH1D*)obj)->GetXaxis()->SetTitle(env.GetValue("titlex",""));
             if(env.Defined("titley")) ((TH1D*)obj)->GetYaxis()->SetTitle(env.GetValue("titley",""));
             if(env.Defined("minx") && env.Defined("maxx")) ((TH1D*)obj)->GetXaxis()->SetRangeUser(env.GetValue("minx",0.),env.GetValue("maxx",1000));
@@ -140,6 +141,7 @@ TCanvas* canvascleaner(TString card, int dummy)
         else if(obj->InheritsFrom("TGraph"))
         {
             cout << "graph: " << obj->GetName() << endl;
+            if(env.Defined("title")) ((TGraph*)obj)->SetTitle(env.GetValue("title",""));
             if(env.Defined("titlex")) ((TGraph*)obj)->GetXaxis()->SetTitle(env.GetValue("titlex",""));
             if(env.Defined("titley")) ((TGraph*)obj)->GetYaxis()->SetTitle(env.GetValue("titley",""));
             if(env.Defined("minx") && env.Defined("maxx")) ((TGraph*)obj)->GetXaxis()->SetLimits(env.GetValue("minx",0.),env.GetValue("maxx",1000));
@@ -217,7 +219,7 @@ TCanvas* canvascombiner(TObjArray* canArray)
                 ((TH1D*)obj)->SetName(newName);
                 combinedCanvas->cd();
                 ((TH1D*)obj)->Draw(i==0 && j==0 ? "h" : "h same");
-                combinedLegend->AddEntry(obj->GetName(),obj->GetName(), "L");
+                combinedLegend->AddEntry(obj->GetName(),obj->GetTitle(), "L");
                 j++;
             }
 /*
@@ -252,7 +254,7 @@ TCanvas* canvascombiner(TObjArray* canArray)
                 ((TGraph*)obj)->SetName(newName);
                 combinedCanvas->cd();
                 ((TGraph*)obj)->Draw(i==0 && j==0 ? "APL" : "same");
-                combinedLegend->AddEntry(obj->GetName(),obj->GetName(), "L");
+                combinedLegend->AddEntry(obj->GetName(),obj->GetTitle(), "L");
                 j++;
             }
 
