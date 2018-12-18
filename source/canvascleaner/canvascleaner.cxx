@@ -99,6 +99,39 @@ TCanvas* canvascleaner(TString card, int dummy)
         canvas = new TCanvas("canvas_"+TString(env.GetValue("name","")),"canvas_"+TString(env.GetValue("name","")),800,600);
         graph->Draw("apl");
     }
+    else if(file->Get(env.GetValue("name",""))->InheritsFrom("TTree"))
+    {
+        cout << "Found ntuple " << env.GetValue("name","") << endl;
+        TTree* tuple = (TTree*)file->Get(env.GetValue("name",""))->Clone();
+        canvas = new TCanvas("canvas_"+TString(env.GetValue("name","")),"canvas_"+TString(env.GetValue("name","")),800,600);
+  
+        TString var = env.GetValue("var","");
+        TString cond = env.GetValue("cond","");
+
+        if(env.Defined("var")) var = env.GetValue("var","");
+
+        if(var=="")
+        {
+            cout << "No var provided to draw this ntuple!" << endl;
+            exit(0);
+        }
+        if(var.Contains(":"))
+        {
+            int n = tuple->Draw(var,cond,"goff");
+            cout << "n = " << n << endl;
+            TGraph* graph = new TGraph(n,tuple->GetVal(1),tuple->GetVal(0));
+            graph->SetName("graph_"+TString(env.GetValue("name","")));
+            graph->Draw("apl");
+            canvas->Print("testy.root","root");
+        }
+        else
+        {
+            tuple->Draw(var+">>histogram_"+var);
+            TH1D* histogram = (TH1D*)gROOT->FindObject("histogram_"+var);
+            histogram->SetDirectory(0);
+            histogram->Draw("h");
+        }
+    }
 
     //gStyle->Reset();
     gROOT->Reset();
