@@ -47,14 +47,9 @@ int main(int argc, char* argv[] )
     if(env.Defined("sublatex")) latex.DrawLatexNDC(env.GetValue("sublatexx",0.6), env.GetValue("sublatexy",0.8), env.GetValue("sublatex","Z'#rightarrow #mu#mu"));
 
     TString write = card;
-    write.ReplaceAll(".dat","");
+    write.ReplaceAll(".dat",".root");
 
-    cout << "\n\nWriting to file " << write << ".pdf \n\tand " << write << ".root" << endl;
-    canvas->Print(write+".pdf","pdf");
-    canvas->Print(write+".root","root");
-    //TFile* outFile = new TFile(write+".root","recreate");
-    //outFile->cd();
-    //canvas->Write();
+    canvaswriter(canvas,write);
 
     return 0;
 }
@@ -122,7 +117,6 @@ TCanvas* canvascleaner(TString card, int dummy)
             TGraph* graph = new TGraph(n,tuple->GetVal(1),tuple->GetVal(0));
             graph->SetName("graph_"+TString(env.GetValue("name","")));
             graph->Draw("apl");
-            canvas->Print("testy.root","root");
         }
         else
         {
@@ -250,7 +244,7 @@ TCanvas* canvascombiner(TObjArray* canArray)
         TIter objIter((TObjArray*)canvas->GetListOfPrimitives());
 
         int j=0;
-        while (obj = objIter())
+        while ((obj = objIter()))
         {
             TString newName = "";
 
@@ -313,4 +307,31 @@ TCanvas* canvascombiner(TObjArray* canArray)
     combinedLegend->Draw();
 
     return combinedCanvas;
+}
+
+void canvaswriter(TCanvas* canvas, TString outName)
+{
+    TString pdfName = outName;
+    pdfName.ReplaceAll(".root",".pdf");
+
+    cout << "\n\nWriting to file\n\t" << pdfName << "\nand\n\t" << outName << endl;
+
+    canvas->Print(pdfName,"pdf");
+
+    TFile* outFile = new TFile(outName,"recreate");
+    outFile->cd();
+    canvas->Write();
+
+    TObject *obj;
+    TIter objIter((TObjArray*)canvas->GetListOfPrimitives());
+
+    int j=0;
+    while ((obj = objIter()))
+    {
+        if (obj->IsA()->InheritsFrom("TH1") || obj->IsA()->InheritsFrom("TGraph"))
+        {
+            outFile->cd();
+	    obj->Write();
+        }
+    }
 }
