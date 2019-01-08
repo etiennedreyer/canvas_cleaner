@@ -127,15 +127,10 @@ TCanvas* canvascleaner(TString card, int dummy)
         }
     }
 
-    //gStyle->Reset();
     gROOT->Reset();
     SetAtlasStyle();
 
     canvas->UseCurrentStyle();
-
-    //gPad->SetLogx(env.GetValue("logx",0));
-    //gPad->SetLogy(env.GetValue("logy",0));
-    //canvas->Modified();
 
     TObject *obj;
    
@@ -192,34 +187,6 @@ TCanvas* canvascleaner(TString card, int dummy)
         }
     }
 
-    //TLegend *legend = canvas->BuildLegend(0.62,0.6,0.9,0.85);
-/*
-    TString atlas = env.GetValue("atlas","");
-    double atlasx = env.GetValue("atlasx",0.2);
-    double atlasy = env.GetValue("atlasy",0.85);
-
-    if     (atlas=="Work in Progress") ATLASLabel(atlasx,atlasy,"Work in Progress");
-    else if(atlas=="Internal")         ATLASLabel(atlasx,atlasy,"Internal");
-    else if(atlas=="Preliminary")      ATLASLabel(atlasx,atlasy,"Preliminary");
-    else if(atlas=="Simulation")       ATLASLabel(atlasx,atlasy,"Simulation");
-
-    TLatex latex;
-    latex.SetTextFont(42);
-    latex.SetTextColor(1);
-    latex.SetTextSize(0.045);
-    if(env.Defined("latex"))    latex.DrawLatexNDC(env.GetValue("latexx",0.6), env.GetValue("latexy",0.85), env.GetValue("latex","#sqrt{s} = 13 TeV, 36.1 fb^{-1}"));
-    if(env.Defined("sublatex")) latex.DrawLatexNDC(env.GetValue("sublatexx",0.6), env.GetValue("sublatexy",0.8), env.GetValue("sublatex","Z'#rightarrow #mu#mu"));
-
-    TString write = card;
-    write.ReplaceAll(".dat","");
-
-    canvas->Print(write+".pdf","pdf");
-    TFile* outFile = new TFile(write+".root","recreate");
-    outFile->cd();
-    canvas->Write();
-
-    exit(0);
-*/
     return canvas;
 }
 
