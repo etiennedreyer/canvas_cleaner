@@ -10,7 +10,7 @@ int main(int argc, char* argv[] )
     for (int i=0; i<argc; i++)
     {
         TString card = string(argv[i]);
-        if(card.EndsWith(".dat")) canvas = canvascleaner(card,0);
+        if(card.EndsWith(".dat")) canvas = canvascleaner(card,i,argc);
         if(argc > 2 && canvas)
         {
             canvas->SetName(TString(canvas->GetName())+"_"+TString::Itoa(i,10));
@@ -54,7 +54,7 @@ int main(int argc, char* argv[] )
     return 0;
 }
 
-TCanvas* canvascleaner(TString card, int dummy)
+TCanvas* canvascleaner(TString card, int which, int total)
 {
     if(card=="") exit(0);
     TEnv env(card);
@@ -141,10 +141,10 @@ TCanvas* canvascleaner(TString card, int dummy)
 
     while ((obj=next()))
     {
-    	cout << "Reading: " << obj->GetName() << endl;
-    	if (obj->InheritsFrom("TH1"))
-	{
-	    cout << "histo: " << obj->GetName() << endl;
+        cout << "Reading: " << obj->GetName() << endl;
+        if (obj->InheritsFrom("TH1"))
+        {
+            cout << "histo: " << obj->GetName() << endl;
             ((TH1D*)obj)->SetDirectory(0);
             if(env.Defined("title")) ((TH1D*)obj)->SetTitle(env.GetValue("title",""));
             if(env.Defined("titlex")) ((TH1D*)obj)->GetXaxis()->SetTitle(env.GetValue("titlex",""));
@@ -154,7 +154,15 @@ TCanvas* canvascleaner(TString card, int dummy)
             if(env.Defined("maxy")) ((TH1D*)obj)->SetMaximum(env.GetValue("maxy",1000.));
             //if(env.Defined("miny") && env.Defined("maxy")) ((TH1D*)obj)->GetYaxis()->SetLimits(env.GetValue("miny",0.01),env.GetValue("maxy",1000));
             //if(env.Defined("miny") && env.Defined("maxy")) ((TH1D*)obj)->GetYaxis()->SetRangeUser(env.GetValue("miny",0.01),env.GetValue("maxy",1000));
-            if(env.Defined("linecolor")) ((TH1D*)obj)->SetLineColor((int)env.GetValue("linecolor",1));
+            if(env.Defined("linecolor"))
+            {
+                if(((TString)env.GetValue("linecolor","")).Contains("auto"))
+                {
+                    ((TH1D*)obj)->SetLineColor(gStyle->GetColorPalette(which*gStyle->GetNumberOfColors()/total));
+                    ((TH1D*)obj)->SetMarkerColor(gStyle->GetColorPalette(which*gStyle->GetNumberOfColors()/total));
+                }
+                else ((TH1D*)obj)->SetLineColor((int)env.GetValue("linecolor",1));
+            }
             if(env.Defined("linestyle")) ((TH1D*)obj)->SetLineStyle((int)env.GetValue("linestyle",1));
             ((TH1D*)obj)->SetMarkerSize((int)env.GetValue("markersize",0));
 
@@ -162,7 +170,7 @@ TCanvas* canvascleaner(TString card, int dummy)
             ((TH1D*)obj)->GetXaxis()->SetNoExponent(env.GetValue("noExponentx",0)==1);
 
             i++;
-    	}
+        }
         else if(obj->InheritsFrom("TGraph"))
         {
             cout << "graph: " << obj->GetName() << endl;
@@ -175,7 +183,15 @@ TCanvas* canvascleaner(TString card, int dummy)
             if(env.Defined("maxy")) ((TGraph*)obj)->GetHistogram()->SetMaximum(env.GetValue("maxy",1000));
             if(env.Defined("miny") && env.Defined("maxy")) ((TGraph*)obj)->GetYaxis()->SetLimits(env.GetValue("miny",0.01),env.GetValue("maxy",1000));
             if(env.Defined("miny") && env.Defined("maxy")) ((TGraph*)obj)->GetYaxis()->SetRangeUser(env.GetValue("miny",0.01),env.GetValue("maxy",1000));
-            if(env.Defined("linecolor")) ((TGraph*)obj)->SetLineColor((int)env.GetValue("linecolor",1));
+            if(env.Defined("linecolor"))
+            {
+                if(((TString)env.GetValue("linecolor","")).Contains("auto"))
+                {
+                    ((TGraph*)obj)->SetLineColor(gStyle->GetColorPalette(which*gStyle->GetNumberOfColors()/total));
+                    ((TGraph*)obj)->SetMarkerColor(gStyle->GetColorPalette(which*gStyle->GetNumberOfColors()/total));
+                }
+                else ((TGraph*)obj)->SetLineColor((int)env.GetValue("linecolor",1));
+            }
             if(env.Defined("linestyle")) ((TGraph*)obj)->SetLineStyle((int)env.GetValue("linestyle",1));
             ((TGraph*)obj)->SetMarkerSize((int)env.GetValue("markersize",0));
 
@@ -301,7 +317,7 @@ void canvaswriter(TCanvas* canvas, TString outName)
         if (obj->IsA()->InheritsFrom("TH1") || obj->IsA()->InheritsFrom("TGraph"))
         {
             outFile->cd();
-	    obj->Write();
+            obj->Write();
         }
     }
 }

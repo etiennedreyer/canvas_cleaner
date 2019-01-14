@@ -27,7 +27,7 @@
 using namespace std;
 
 TCanvas* canvascombiner(TObjArray*);
-TCanvas* canvascleaner(TString,int);
+TCanvas* canvascleaner(TString,int,int);
 void canvaswriter(TCanvas*, TString);
 
 #endif
