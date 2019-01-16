@@ -65,14 +65,16 @@ TCanvas* canvascleaner(TString card, int which, int total)
     if(file->IsZombie())
     {
         cout << "File " << env.GetValue("file","") << " does not exist!" << endl;
-        exit(0);
+        canvas = new TCanvas("canvas_"+TString(env.GetValue("name","")),"canvas_"+TString(env.GetValue("name","")),800,600);
+        return canvas; //exit(0);
     }
     else cout << "Opening file " << env.GetValue("file","") << endl;
 
     if(!file->Get(env.GetValue("name","")))
     {
         cout << "Object " << env.GetValue("name","") << " does not exist!" << endl;
-        exit(0);
+        canvas = new TCanvas("canvas_"+TString(env.GetValue("name","")),"canvas_"+TString(env.GetValue("name","")),800,600);
+        return canvas; //exit(0);
     }
     else if(file->Get(env.GetValue("name",""))->InheritsFrom("TCanvas"))
     {
@@ -129,6 +131,7 @@ TCanvas* canvascleaner(TString card, int which, int total)
 
     gROOT->Reset();
     SetAtlasStyle();
+    gStyle->SetPalette(env.GetValue("palette",57));
 
     canvas->UseCurrentStyle();
 
