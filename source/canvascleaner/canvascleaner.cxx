@@ -80,6 +80,7 @@ TCanvas* canvascleaner(TString card, int which, int total)
     {
         cout << "Found canvas " << env.GetValue("name","") << endl;
         canvas = (TCanvas*)file->Get(env.GetValue("name",""))->Clone();
+        file->Close();
     }
     else if(file->Get(env.GetValue("name",""))->InheritsFrom("TH1"))
     {
@@ -132,6 +133,10 @@ TCanvas* canvascleaner(TString card, int which, int total)
     gROOT->Reset();
     SetAtlasStyle();
     gStyle->SetPalette(env.GetValue("palette",57));
+
+    canvas->Modified();
+    canvas->Update();
+    //canvas->Print("test.pdf","pdf");
 
     canvas->UseCurrentStyle();
 
@@ -206,6 +211,37 @@ TCanvas* canvascleaner(TString card, int which, int total)
 
             i++;
         }
+        else if(obj->InheritsFrom("TF1"))
+        {
+            cout << "function: " << obj->GetName() << endl;
+            if(env.Defined("title")) ((TF1*)obj)->SetTitle(env.GetValue("title",""));
+            if(env.Defined("titlex")) ((TF1*)obj)->GetXaxis()->SetTitle(env.GetValue("titlex",""));
+            if(env.Defined("titley")) ((TF1*)obj)->GetYaxis()->SetTitle(env.GetValue("titley",""));
+            if(env.Defined("minx") && env.Defined("maxx")) ((TF1*)obj)->GetXaxis()->SetLimits(env.GetValue("minx",0.),env.GetValue("maxx",1000.));
+            if(env.Defined("minx") && env.Defined("maxx")) ((TF1*)obj)->GetXaxis()->SetRangeUser(env.GetValue("minx",0.),env.GetValue("maxx",1000.));
+            if(env.Defined("miny")) ((TF1*)obj)->GetHistogram()->SetMinimum(env.GetValue("miny",0.01));
+            if(env.Defined("maxy")) ((TF1*)obj)->GetHistogram()->SetMaximum(env.GetValue("maxy",1000.));
+            if(env.Defined("miny") && env.Defined("maxy")) ((TF1*)obj)->GetYaxis()->SetLimits(env.GetValue("miny",0.01),env.GetValue("maxy",1000.));
+            if(env.Defined("miny") && env.Defined("maxy")) ((TF1*)obj)->GetYaxis()->SetRangeUser(env.GetValue("miny",0.01),env.GetValue("maxy",1000.));
+            if(env.Defined("linecolor"))
+            {
+                if(((TString)env.GetValue("linecolor","")).Contains("auto"))
+                {
+                    ((TF1*)obj)->SetLineColor(gStyle->GetColorPalette(which*gStyle->GetNumberOfColors()/total));
+                    ((TF1*)obj)->SetMarkerColor(gStyle->GetColorPalette(which*gStyle->GetNumberOfColors()/total));
+                }
+                else ((TF1*)obj)->SetLineColor((int)env.GetValue("linecolor",1));
+            }
+            if(env.Defined("linestyle")) ((TF1*)obj)->SetLineStyle((int)env.GetValue("linestyle",1));
+
+            ((TF1*)obj)->GetXaxis()->SetMoreLogLabels(env.GetValue("moreLogLabelsx",0)==1);
+            ((TF1*)obj)->GetXaxis()->SetNoExponent(env.GetValue("noExponentx",0)==1);
+
+            canvas->Modified();
+            canvas->Update();
+
+            i++;
+        }
     }
 
     return canvas;
@@ -245,7 +281,7 @@ TCanvas* canvascombiner(TObjArray* canArray)
                 ((TH1D*)obj)->SetName(newName);
                 combinedCanvas->cd();
                 ((TH1D*)obj)->Draw(i==0 && j==0 ? "h" : "h same");
-                combinedLegend->AddEntry(obj->GetName(),obj->GetTitle(), "L");
+                if((TString)obj->GetTitle()!="") combinedLegend->AddEntry(obj->GetName(),obj->GetTitle(), "L");
                 j++;
             }
 /*
@@ -280,7 +316,19 @@ TCanvas* canvascombiner(TObjArray* canArray)
                 ((TGraph*)obj)->SetName(newName);
                 combinedCanvas->cd();
                 ((TGraph*)obj)->Draw(i==0 && j==0 ? "APL" : "same");
-                combinedLegend->AddEntry(obj->GetName(),obj->GetTitle(), "L");
+                if((TString)obj->GetTitle()!="") combinedLegend->AddEntry(obj->GetName(),obj->GetTitle(), "L");
+                j++;
+            }
+
+            else if (obj->IsA()->InheritsFrom("TF1"))
+            {
+                newName = "function_" + TString::Itoa(i,10) + "_" + TString::Itoa(i,10);
+                //newName = "M_{LQ} = " + TString(canvas->GetName()).ReplaceAll("canvas_","") + " GeV";
+                cout << "TF1: " << obj->GetName() << " --> " << newName << endl;
+                ((TF1*)obj)->SetName(newName);
+                combinedCanvas->cd();
+                ((TF1*)obj)->Draw(i==0 && j==0 ? "AL" : "same");
+                if((TString)obj->GetTitle()!="") combinedLegend->AddEntry(obj->GetName(),obj->GetTitle(), "L");
                 j++;
             }
 

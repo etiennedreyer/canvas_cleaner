@@ -12,6 +12,7 @@
 #include "TFile.h"
 #include "TH1.h"
 #include "TGraph.h"
+#include "TF1.h"
 #include "TTree.h"
 #include "TObjArray.h"
 #include "TClass.h"
