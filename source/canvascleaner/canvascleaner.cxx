@@ -7,6 +7,9 @@ int main(int argc, char* argv[] )
     TObjArray* canArray = new TObjArray();
     TCanvas* canvas = 0;
 
+    TString card = argv[1];
+    TEnv env(card);
+
     for (int i=0; i<argc; i++)
     {
         TString card = string(argv[i]);
@@ -21,10 +24,7 @@ int main(int argc, char* argv[] )
             canArray->Add(canvas->Clone());
         }
     }
-    if(argc > 2 && canArray->GetEntries() > 1) canvas = canvascombiner(canArray);
-
-    TString card = argv[1];
-    TEnv env(card);
+    if(argc > 2 && canArray->GetEntries() > 1) canvas = canvascombiner(canArray,card);
 
     gPad->SetLogx(env.GetValue("logx",0));
     gPad->SetLogy(env.GetValue("logy",0));
@@ -310,18 +310,14 @@ TCanvas* canvascleaner(TString card, int which, int total)
     return canvas;
 }
 
-TCanvas* canvascombiner(TObjArray* canArray)
+TCanvas* canvascombiner(TObjArray* canArray, TString card)
 {
     TCanvas* combinedCanvas = new TCanvas("combinedCanvas","combinedCanvas",800,600);
+    TEnv env(card);
 
-    ///vertial
-    TLegend* combinedLegend = new TLegend(0.22,0.2,0.42,0.35);  //down lo
-    //TLegend* combinedLegend = new TLegend(0.22,0.7,0.42,0.9);   //up hi
+    TLegend* combinedLegend = new TLegend(env.GetValue("legendminx",0.22),env.GetValue("legendminy",0.7),env.GetValue("legendmaxx",0.42),env.GetValue("legendmaxy",0.9));
 
-    ///horizontal
-    //TLegend* combinedLegend = new TLegend(0.22,0.17,0.7,0.27);
-    //combinedLegend->SetNColumns(3);
-
+    combinedLegend->SetNColumns(env.GetValue("legendcolumns",1));
     combinedLegend->SetBorderSize(0); combinedLegend->SetFillStyle(0); combinedLegend->SetTextFont(42); combinedLegend->SetTextSize(0.040);
 
     double miny = 0.1;
