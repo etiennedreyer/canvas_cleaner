@@ -34,10 +34,10 @@ int main(int argc, char* argv[] )
     double atlasx = env.GetValue("atlasx",0.2);
     double atlasy = env.GetValue("atlasy",0.85);
 
-    if     (atlas=="Work in Progress") ATLASLabel(atlasx,atlasy,"Work in Progress");
-    else if(atlas=="Internal")         ATLASLabel(atlasx,atlasy,"Internal");
-    else if(atlas=="Preliminary")      ATLASLabel(atlasx,atlasy,"Preliminary");
-    else if(atlas=="Simulation")       ATLASLabel(atlasx,atlasy,"Simulation");
+    if     (atlas=="Work in Progress")      ATLASLabel(atlasx,atlasy,"Work in Progress");
+    else if(atlas=="Internal")              ATLASLabel(atlasx,atlasy,"Internal");
+    else if(atlas=="Preliminary")           ATLASLabel(atlasx,atlasy,"Preliminary");
+    else if(atlas=="Simulation")            ATLASLabel(atlasx,atlasy,"Simulation");
 
     TLatex latex;
     latex.SetTextFont(42);
@@ -45,6 +45,10 @@ int main(int argc, char* argv[] )
     latex.SetTextSize(0.045);
     if(env.Defined("latex"))    latex.DrawLatexNDC(env.GetValue("latexx",0.6), env.GetValue("latexy",0.85), env.GetValue("latex","#sqrt{s} = 13 TeV, 36.1 fb^{-1}"));
     if(env.Defined("sublatex")) latex.DrawLatexNDC(env.GetValue("sublatexx",0.6), env.GetValue("sublatexy",0.8), env.GetValue("sublatex","Z'#rightarrow #mu#mu"));
+    if(env.Defined("subsublatex")) latex.DrawLatexNDC(env.GetValue("subsublatexx",0.6), env.GetValue("subsublatexy",0.75), env.GetValue("subsublatex","awkward silence"));
+    if(env.Defined("subsubsublatex")) latex.DrawLatexNDC(env.GetValue("subsubsublatexx",0.6), env.GetValue("subsubsublatexy",0.75), env.GetValue("subsubsublatex","Uhm"));
+    if(env.Defined("subsubsubsublatex")) latex.DrawLatexNDC(env.GetValue("subsubsubsublatexx",0.6), env.GetValue("subsubsubsublatexy",0.75), env.GetValue("subsubsubsublatex","Uhmmm"));
+    if(env.Defined("subsubsubsubsublatex")) latex.DrawLatexNDC(env.GetValue("subsubsubsubsublatexx",0.6), env.GetValue("subsubsubsubsublatexy",0.75), env.GetValue("subsubsubsubsublatex","Uhmmm"));
 
     TString write = card;
     write.ReplaceAll(".dat",".root");
@@ -97,6 +101,13 @@ TCanvas* canvascleaner(TString card, int which, int total)
         canvas = new TCanvas("canvas_"+TString(env.GetValue("name","")),"canvas_"+TString(env.GetValue("name","")),800,600);
         graph->Draw("apl");
     }
+    else if(file->Get(env.GetValue("name",""))->InheritsFrom("TMultiGraph"))
+    {
+        cout << "Found multigraph " << env.GetValue("name","") << endl;
+        TMultiGraph* mg = (TMultiGraph*)file->Get(env.GetValue("name",""))->Clone();
+        canvas = new TCanvas("canvas_"+TString(env.GetValue("name","")),"canvas_"+TString(env.GetValue("name","")),800,600);
+        mg->Draw("apl");
+    }
     else if(file->Get(env.GetValue("name",""))->InheritsFrom("TTree"))
     {
         cout << "Found ntuple " << env.GetValue("name","") << endl;
@@ -129,6 +140,8 @@ TCanvas* canvascleaner(TString card, int which, int total)
             histogram->Draw("h");
         }
     }
+
+    if(env.GetValue("grabAndGo",false)==true) return canvas;
 
     gROOT->Reset();
     SetAtlasStyle();
@@ -169,20 +182,64 @@ TCanvas* canvascleaner(TString card, int which, int total)
                     ((TH1D*)obj)->SetLineColor(gStyle->GetColorPalette(which*gStyle->GetNumberOfColors()/total));
                     ((TH1D*)obj)->SetMarkerColor(gStyle->GetColorPalette(which*gStyle->GetNumberOfColors()/total));
                 }
-                else ((TH1D*)obj)->SetLineColor((int)env.GetValue("linecolor",1));
+                else
+                {
+                    ((TH1D*)obj)->SetLineColor((int)env.GetValue("linecolor",1));
+                    ((TH1D*)obj)->SetMarkerColor((int)env.GetValue("linecolor",1));
+                }
             }
             if(env.Defined("linestyle")) ((TH1D*)obj)->SetLineStyle((int)env.GetValue("linestyle",1));
             ((TH1D*)obj)->SetMarkerSize((int)env.GetValue("markersize",0));
+            ((TH1D*)obj)->SetDrawOption(env.GetValue("drawoption","AHL"));
 
             ((TH1D*)obj)->GetXaxis()->SetMoreLogLabels(env.GetValue("moreLogLabelsx",0)==1);
             ((TH1D*)obj)->GetXaxis()->SetNoExponent(env.GetValue("noExponentx",0)==1);
 
             i++;
         }
+        else if(obj->InheritsFrom("TMultiGraph"))
+        {
+            TGraph* mgDweller = 0;
+	    TIter mgNext(((TMultiGraph*)obj)->GetListOfGraphs());
+	    while ((mgDweller=(TGraph*)mgNext()))
+	    {
+		cout << "graph: " << mgDweller->GetName() << endl;
+		if(env.Defined("title") && ((TGraph*)mgDweller)->GetTitle()!="") ((TGraph*)mgDweller)->SetTitle(env.GetValue("title",""));
+		if(env.Defined("titlex")) ((TGraph*)mgDweller)->GetXaxis()->SetTitle(env.GetValue("titlex",""));
+		if(env.Defined("titley")) ((TGraph*)mgDweller)->GetYaxis()->SetTitle(env.GetValue("titley",""));
+		if(env.Defined("minx") && env.Defined("maxx")) ((TGraph*)mgDweller)->GetXaxis()->SetLimits(env.GetValue("minx",0.),env.GetValue("maxx",1000.));
+		if(env.Defined("minx") && env.Defined("maxx")) ((TGraph*)mgDweller)->GetXaxis()->SetRangeUser(env.GetValue("minx",0.),env.GetValue("maxx",1000.));
+		if(env.Defined("miny")) ((TGraph*)mgDweller)->GetHistogram()->SetMinimum(env.GetValue("miny",0.01));
+		if(env.Defined("maxy")) ((TGraph*)mgDweller)->GetHistogram()->SetMaximum(env.GetValue("maxy",1000.));
+		if(env.Defined("miny") && env.Defined("maxy")) ((TGraph*)mgDweller)->GetYaxis()->SetLimits(env.GetValue("miny",0.01),env.GetValue("maxy",1000.));
+		if(env.Defined("miny") && env.Defined("maxy")) ((TGraph*)mgDweller)->GetYaxis()->SetRangeUser(env.GetValue("miny",0.01),env.GetValue("maxy",1000.));
+		if(env.Defined("linecolor"))
+		{
+		    if(((TString)env.GetValue("linecolor","")).Contains("auto"))
+		    {
+			((TGraph*)mgDweller)->SetLineColor(gStyle->GetColorPalette(which*gStyle->GetNumberOfColors()/total));
+			((TGraph*)mgDweller)->SetMarkerColor(gStyle->GetColorPalette(which*gStyle->GetNumberOfColors()/total));
+		    }
+		    else ((TGraph*)mgDweller)->SetLineColor((int)env.GetValue("linecolor",1));
+		}
+		if(env.Defined("linestyle")) ((TGraph*)mgDweller)->SetLineStyle((int)env.GetValue("linestyle",1));
+                if(env.Defined("linewidth")) ((TGraph*)mgDweller)->SetLineWidth((int)env.GetValue("linewidth",1));
+		((TGraph*)mgDweller)->SetMarkerSize((int)env.GetValue("markersize",0));
+
+		((TGraph*)mgDweller)->GetXaxis()->SetMoreLogLabels(env.GetValue("moreLogLabelsx",0)==1);
+		((TGraph*)mgDweller)->GetXaxis()->SetNoExponent(env.GetValue("noExponentx",0)==1);
+
+		canvas->Modified();
+		canvas->Update();
+
+		i++;
+
+            }
+        }
         else if(obj->InheritsFrom("TGraph"))
         {
             cout << "graph: " << obj->GetName() << endl;
-            if(env.Defined("title")) ((TGraph*)obj)->SetTitle(env.GetValue("title",""));
+            if(env.Defined("title") && ((TGraph*)obj)->GetTitle()!="") ((TGraph*)obj)->SetTitle(env.GetValue("title",""));
             if(env.Defined("titlex")) ((TGraph*)obj)->GetXaxis()->SetTitle(env.GetValue("titlex",""));
             if(env.Defined("titley")) ((TGraph*)obj)->GetYaxis()->SetTitle(env.GetValue("titley",""));
             if(env.Defined("minx") && env.Defined("maxx")) ((TGraph*)obj)->GetXaxis()->SetLimits(env.GetValue("minx",0.),env.GetValue("maxx",1000.));
@@ -198,10 +255,16 @@ TCanvas* canvascleaner(TString card, int which, int total)
                     ((TGraph*)obj)->SetLineColor(gStyle->GetColorPalette(which*gStyle->GetNumberOfColors()/total));
                     ((TGraph*)obj)->SetMarkerColor(gStyle->GetColorPalette(which*gStyle->GetNumberOfColors()/total));
                 }
-                else ((TGraph*)obj)->SetLineColor((int)env.GetValue("linecolor",1));
+                else
+                {
+                    ((TGraph*)obj)->SetLineColor((int)env.GetValue("linecolor",1));
+                    ((TGraph*)obj)->SetMarkerColor((int)env.GetValue("linecolor",1));
+                }        
             }
             if(env.Defined("linestyle")) ((TGraph*)obj)->SetLineStyle((int)env.GetValue("linestyle",1));
+            if(env.Defined("linewidth")) ((TGraph*)obj)->SetLineWidth((int)env.GetValue("linewidth",1));
             ((TGraph*)obj)->SetMarkerSize((int)env.GetValue("markersize",0));
+            ((TGraph*)obj)->SetDrawOption(env.GetValue("drawoption","AL"));
 
             ((TGraph*)obj)->GetXaxis()->SetMoreLogLabels(env.GetValue("moreLogLabelsx",0)==1);
             ((TGraph*)obj)->GetXaxis()->SetNoExponent(env.GetValue("noExponentx",0)==1);
@@ -250,8 +313,15 @@ TCanvas* canvascleaner(TString card, int which, int total)
 TCanvas* canvascombiner(TObjArray* canArray)
 {
     TCanvas* combinedCanvas = new TCanvas("combinedCanvas","combinedCanvas",800,600);
-    //TLegend* combinedLegend = new TLegend(0.22,0.2,0.42,0.5);
-    TLegend* combinedLegend = new TLegend(0.22,0.7,0.42,0.9);
+
+    ///vertial
+    TLegend* combinedLegend = new TLegend(0.22,0.2,0.42,0.35);  //down lo
+    //TLegend* combinedLegend = new TLegend(0.22,0.7,0.42,0.9);   //up hi
+
+    ///horizontal
+    //TLegend* combinedLegend = new TLegend(0.22,0.17,0.7,0.27);
+    //combinedLegend->SetNColumns(3);
+
     combinedLegend->SetBorderSize(0); combinedLegend->SetFillStyle(0); combinedLegend->SetTextFont(42); combinedLegend->SetTextSize(0.040);
 
     double miny = 0.1;
@@ -280,43 +350,38 @@ TCanvas* canvascombiner(TObjArray* canArray)
                 cout << "TH1: " << obj->GetName() << " --> " << newName << endl;
                 ((TH1D*)obj)->SetName(newName);
                 combinedCanvas->cd();
-                ((TH1D*)obj)->Draw(i==0 && j==0 ? "h" : "h same");
+                ((TH1D*)obj)->Draw(i==0 && j==0 ? ((TH1D*)obj)->GetDrawOption() : "h same");
                 if((TString)obj->GetTitle()!="") combinedLegend->AddEntry(obj->GetName(),obj->GetTitle(), "L");
                 j++;
             }
-/*
+
             else if (obj->IsA()->InheritsFrom("TMultiGraph"))
             {
-                cout << "TMultiGraph: " << obj->GetName() << " --> " << "multiGraph_" << TString::Itoa(nCurves,10) << endl;
+                int k=0;
                 TGraph* mgDweller;
                 TIter mgNext(((TMultiGraph*)obj)->GetListOfGraphs());
                 while ((mgDweller=(TGraph*)mgNext()))
                 {
-                    cout << "TGraph: " << obj->GetName() << " --> " << "graph_" << TString::Itoa(nCurves,10) << endl;
-                    mgDweller->SetName("graph_" + TString::Itoa(nCurves,10) + "_from_" + files[fileIndex]);
-                    mgDweller->SetMarkerColor(gStyle->GetColorPalette(nCurves*nColors/files.size()));
-                    mgDweller->SetLineColor(gStyle->GetColorPalette(nCurves*nColors/files.size()));
-                    mgDweller->GetXaxis()->SetLimits(1.5,6.5);
+                    newName = "graph_" + TString::Itoa(i,10) + "_" + TString::Itoa(j,10) + "_" + TString::Itoa(k,10);
+                    cout << "TGraph: " << obj->GetName() << " --> " << newName << endl;
+                    mgDweller->SetName(newName);
                     combinedCanvas->cd();
-                    if(((TGraph*)obj)->GetN()!=0)
-                    {
-                        mgDweller->Draw(graphDrawOpt);
-                        nCurves++;
-                        combinedLegend->AddEntry(obj->GetName(),obj->GetName(), "L");
-                    }
-                    graphDrawOpt="same";
+                    mgDweller->Draw(i==0 && j==0 && k==0 ? "AL" : "same");
+                    if((TString)mgDweller->GetTitle()!="") combinedLegend->AddEntry(mgDweller->GetName(),mgDweller->GetTitle(), "L");
+                    k++;
                 }
             }
-*/
+
             else if (obj->IsA()->InheritsFrom("TGraph"))
             {
-                newName = "graph_" + TString::Itoa(i,10) + "_" + TString::Itoa(i,10);
+                newName = "graph_" + TString::Itoa(i,10) + "_" + TString::Itoa(j,10);
                 //newName = "M_{LQ} = " + TString(canvas->GetName()).ReplaceAll("canvas_","") + " GeV";
                 cout << "TGraph: " << obj->GetName() << " --> " << newName << endl;
                 ((TGraph*)obj)->SetName(newName);
                 combinedCanvas->cd();
-                ((TGraph*)obj)->Draw(i==0 && j==0 ? "APL" : "same");
-                if((TString)obj->GetTitle()!="") combinedLegend->AddEntry(obj->GetName(),obj->GetTitle(), "L");
+                TString drawOpt =  ((TGraph*)obj)->GetN() > 2 ? "L" : ((TGraph*)obj)->GetMarkerSize() > 0 ? "P" : "ALP";
+                ((TGraph*)obj)->Draw(i==0 && j==0 ? ((TGraph*)obj)->GetDrawOption() : TString("same "+ drawOpt).Data());
+                if((TString)obj->GetTitle()!="") combinedLegend->AddEntry(obj->GetName(),obj->GetTitle(), drawOpt);
                 j++;
             }
 
