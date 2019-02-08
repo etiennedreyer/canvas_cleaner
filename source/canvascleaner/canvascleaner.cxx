@@ -170,6 +170,12 @@ TCanvas* canvascleaner(TString card, int which, int total)
             if(env.Defined("title")) ((TH1D*)obj)->SetTitle(env.GetValue("title",""));
             if(env.Defined("titlex")) ((TH1D*)obj)->GetXaxis()->SetTitle(env.GetValue("titlex",""));
             if(env.Defined("titley")) ((TH1D*)obj)->GetYaxis()->SetTitle(env.GetValue("titley",""));
+            if(env.Defined("titlesizex")) ((TH1D*)obj)->GetXaxis()->SetTitleSize(env.GetValue("titlesizex",0.05));
+            if(env.Defined("titlesizey")) ((TH1D*)obj)->GetYaxis()->SetTitleSize(env.GetValue("titlesizey",0.05));
+            if(env.Defined("titleoffsetx")) ((TH1D*)obj)->GetXaxis()->SetTitleOffset(env.GetValue("titleoffsetx",0.05));
+            if(env.Defined("titleoffsety")) ((TH1D*)obj)->GetYaxis()->SetTitleOffset(env.GetValue("titleoffsety",0.05));
+            if(env.Defined("labelsizex")) ((TH1D*)obj)->GetXaxis()->SetLabelSize(env.GetValue("labelsizex",0.05));
+            if(env.Defined("labelsizey")) ((TH1D*)obj)->GetYaxis()->SetLabelSize(env.GetValue("labelsizey",0.05));
             if(env.Defined("minx") && env.Defined("maxx")) ((TH1D*)obj)->GetXaxis()->SetRangeUser(env.GetValue("minx",0.),env.GetValue("maxx",1000.));
             if(env.Defined("miny")) ((TH1D*)obj)->SetMinimum(env.GetValue("miny",0.01));
             if(env.Defined("maxy")) ((TH1D*)obj)->SetMaximum(env.GetValue("maxy",1000.));
@@ -208,6 +214,12 @@ TCanvas* canvascleaner(TString card, int which, int total)
 		if(env.Defined("title") && ((TGraph*)mgDweller)->GetTitle()!="") ((TGraph*)mgDweller)->SetTitle(env.GetValue("title",""));
 		if(env.Defined("titlex")) ((TGraph*)mgDweller)->GetXaxis()->SetTitle(env.GetValue("titlex",""));
 		if(env.Defined("titley")) ((TGraph*)mgDweller)->GetYaxis()->SetTitle(env.GetValue("titley",""));
+                if(env.Defined("titlesizex")) ((TGraph*)mgDweller)->GetXaxis()->SetTitleSize(env.GetValue("titlesizex",0.05));
+                if(env.Defined("titlesizey")) ((TGraph*)mgDweller)->GetYaxis()->SetTitleSize(env.GetValue("titlesizey",0.05));
+                if(env.Defined("titleoffsetx")) ((TGraph*)mgDweller)->GetXaxis()->SetTitleOffset(env.GetValue("titleoffsetx",0.05));
+                if(env.Defined("titleoffsety")) ((TGraph*)mgDweller)->GetYaxis()->SetTitleOffset(env.GetValue("titleoffsety",0.05));
+                if(env.Defined("labelsizex")) ((TGraph*)mgDweller)->GetXaxis()->SetLabelSize(env.GetValue("labelsizex",0.05));
+                if(env.Defined("labelsizey")) ((TGraph*)mgDweller)->GetYaxis()->SetLabelSize(env.GetValue("labelsizey",0.05));
 		if(env.Defined("minx") && env.Defined("maxx")) ((TGraph*)mgDweller)->GetXaxis()->SetLimits(env.GetValue("minx",0.),env.GetValue("maxx",1000.));
 		if(env.Defined("minx") && env.Defined("maxx")) ((TGraph*)mgDweller)->GetXaxis()->SetRangeUser(env.GetValue("minx",0.),env.GetValue("maxx",1000.));
 		if(env.Defined("miny")) ((TGraph*)mgDweller)->GetHistogram()->SetMinimum(env.GetValue("miny",0.01));
@@ -243,6 +255,12 @@ TCanvas* canvascleaner(TString card, int which, int total)
             if(env.Defined("title") && ((TGraph*)obj)->GetTitle()!="") ((TGraph*)obj)->SetTitle(env.GetValue("title",""));
             if(env.Defined("titlex")) ((TGraph*)obj)->GetXaxis()->SetTitle(env.GetValue("titlex",""));
             if(env.Defined("titley")) ((TGraph*)obj)->GetYaxis()->SetTitle(env.GetValue("titley",""));
+            if(env.Defined("titlesizex")) ((TGraph*)obj)->GetXaxis()->SetTitleSize(env.GetValue("titlesizex",0.05));
+            if(env.Defined("titlesizey")) ((TGraph*)obj)->GetYaxis()->SetTitleSize(env.GetValue("titlesizey",0.05));
+            if(env.Defined("titleoffsetx")) ((TGraph*)obj)->GetXaxis()->SetTitleOffset(env.GetValue("titleoffsetx",0.05));
+            if(env.Defined("titleoffsety")) ((TGraph*)obj)->GetYaxis()->SetTitleOffset(env.GetValue("titleoffsety",0.05));
+            if(env.Defined("labelsizex")) ((TGraph*)obj)->GetXaxis()->SetLabelSize(env.GetValue("labelsizex",0.05));
+            if(env.Defined("labelsizey")) ((TGraph*)obj)->GetYaxis()->SetLabelSize(env.GetValue("labelsizey",0.05));
             if(env.Defined("minx") && env.Defined("maxx")) ((TGraph*)obj)->GetXaxis()->SetLimits(env.GetValue("minx",0.),env.GetValue("maxx",1000.));
             if(env.Defined("minx") && env.Defined("maxx")) ((TGraph*)obj)->GetXaxis()->SetRangeUser(env.GetValue("minx",0.),env.GetValue("maxx",1000.));
             if(env.Defined("miny")) ((TGraph*)obj)->GetHistogram()->SetMinimum(env.GetValue("miny",0.01));
