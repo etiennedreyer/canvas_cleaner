@@ -189,8 +189,9 @@ TCanvas* canvascleaner(TString card, int which, int total)
                 }
             }
             if(env.Defined("linestyle")) ((TH1D*)obj)->SetLineStyle((int)env.GetValue("linestyle",1));
+            if(env.Defined("linewidth")) ((TH1D*)obj)->SetLineWidth((int)env.GetValue("linewidth",1));
             ((TH1D*)obj)->SetMarkerSize((int)env.GetValue("markersize",0));
-            ((TH1D*)obj)->SetDrawOption(env.GetValue("drawoption","AHL"));
+            ((TH1D*)obj)->SetDrawOption(env.GetValue("drawoption","ahl"));
 
             ((TH1D*)obj)->GetXaxis()->SetMoreLogLabels(env.GetValue("moreLogLabelsx",0)==1);
             ((TH1D*)obj)->GetXaxis()->SetNoExponent(env.GetValue("noExponentx",0)==1);
@@ -319,6 +320,7 @@ TCanvas* canvascombiner(TObjArray* canArray, TString card)
 
     combinedLegend->SetNColumns(env.GetValue("legendcolumns",1));
     combinedLegend->SetBorderSize(0); combinedLegend->SetFillStyle(0); combinedLegend->SetTextFont(42); combinedLegend->SetTextSize(0.040);
+    if(env.Defined("legendmargin")) combinedLegend->SetMargin(env.GetValue("legendmargin",0.));
 
     double miny = 0.1;
     double maxy = 1000;
@@ -346,7 +348,7 @@ TCanvas* canvascombiner(TObjArray* canArray, TString card)
                 cout << "TH1: " << obj->GetName() << " --> " << newName << endl;
                 ((TH1D*)obj)->SetName(newName);
                 combinedCanvas->cd();
-                ((TH1D*)obj)->Draw(i==0 && j==0 ? ((TH1D*)obj)->GetDrawOption() : "h same");
+                ((TH1D*)obj)->Draw(i==0 && j==0 ? /*((TH1D*)obj)->GetDrawOption()*/"h" : "h same");
                 if((TString)obj->GetTitle()!="") combinedLegend->AddEntry(obj->GetName(),obj->GetTitle(), "L");
                 j++;
             }
@@ -412,9 +414,13 @@ void canvaswriter(TCanvas* canvas, TString outName)
     TString pdfName = outName;
     pdfName.ReplaceAll(".root",".pdf");
 
+    TString cName = outName;
+    cName.ReplaceAll(".root",".C");
+
     cout << "\n\nWriting to file\n\t" << pdfName << "\nand\n\t" << outName << endl;
 
     canvas->Print(pdfName,"pdf");
+    //canvas->Print(cName,"C");
 
     TFile* outFile = new TFile(outName,"recreate");
     outFile->cd();
