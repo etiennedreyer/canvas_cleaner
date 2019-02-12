@@ -167,6 +167,8 @@ TCanvas* canvascleaner(TString card, int which, int total)
         {
             cout << "histo: " << obj->GetName() << endl;
             ((TH1D*)obj)->SetDirectory(0);
+
+            if(env.Defined("rebin")) ((TH1D*)obj)->Rebin((int)env.GetValue("rebin",1));
             if(env.Defined("title")) ((TH1D*)obj)->SetTitle(env.GetValue("title",""));
             if(env.Defined("titlex")) ((TH1D*)obj)->GetXaxis()->SetTitle(env.GetValue("titlex",""));
             if(env.Defined("titley")) ((TH1D*)obj)->GetYaxis()->SetTitle(env.GetValue("titley",""));
@@ -196,8 +198,9 @@ TCanvas* canvascleaner(TString card, int which, int total)
             }
             if(env.Defined("linestyle")) ((TH1D*)obj)->SetLineStyle((int)env.GetValue("linestyle",1));
             if(env.Defined("linewidth")) ((TH1D*)obj)->SetLineWidth((int)env.GetValue("linewidth",1));
+
             ((TH1D*)obj)->SetMarkerSize((int)env.GetValue("markersize",0));
-            ((TH1D*)obj)->SetDrawOption(env.GetValue("drawoption","ahl"));
+            ((TH1D*)obj)->SetDrawOption(env.GetValue("drawoption","hist"));
 
             ((TH1D*)obj)->GetXaxis()->SetMoreLogLabels(env.GetValue("moreLogLabelsx",0)==1);
             ((TH1D*)obj)->GetXaxis()->SetNoExponent(env.GetValue("noExponentx",0)==1);
@@ -282,7 +285,8 @@ TCanvas* canvascleaner(TString card, int which, int total)
             }
             if(env.Defined("linestyle")) ((TGraph*)obj)->SetLineStyle((int)env.GetValue("linestyle",1));
             if(env.Defined("linewidth")) ((TGraph*)obj)->SetLineWidth((int)env.GetValue("linewidth",1));
-            ((TGraph*)obj)->SetMarkerSize((int)env.GetValue("markersize",0));
+            int defaultMarkerSize = ((TGraph*)obj)->GetN() < 2 ? 1. : 0;
+            ((TGraph*)obj)->SetMarkerSize((int)env.GetValue("markersize",defaultMarkerSize));
             ((TGraph*)obj)->SetDrawOption(env.GetValue("drawoption","AL"));
 
             ((TGraph*)obj)->GetXaxis()->SetMoreLogLabels(env.GetValue("moreLogLabelsx",0)==1);
@@ -366,7 +370,7 @@ TCanvas* canvascombiner(TObjArray* canArray, TString card)
                 cout << "TH1: " << obj->GetName() << " --> " << newName << endl;
                 ((TH1D*)obj)->SetName(newName);
                 combinedCanvas->cd();
-                ((TH1D*)obj)->Draw(i==0 && j==0 ? /*((TH1D*)obj)->GetDrawOption()*/"h" : "h same");
+                ((TH1D*)obj)->Draw(i==0 && j==0 ? /*((TH1D*)obj)->GetDrawOption()*/"hist" : "hist same");
                 if((TString)obj->GetTitle()!="") combinedLegend->AddEntry(obj->GetName(),obj->GetTitle(), "L");
                 j++;
             }
@@ -395,7 +399,7 @@ TCanvas* canvascombiner(TObjArray* canArray, TString card)
                 cout << "TGraph: " << obj->GetName() << " --> " << newName << endl;
                 ((TGraph*)obj)->SetName(newName);
                 combinedCanvas->cd();
-                TString drawOpt =  ((TGraph*)obj)->GetN() > 2 ? "L" : ((TGraph*)obj)->GetMarkerSize() > 0 ? "P" : "ALP";
+                TString drawOpt =  ((TGraph*)obj)->GetN() > 2 ? "L" : ((TGraph*)obj)->GetN() == 2 ? "P" : /*((TGraph*)obj)->GetMarkerSize() > 0 ? "P" :*/ "P";
                 ((TGraph*)obj)->Draw(i==0 && j==0 ? ((TGraph*)obj)->GetDrawOption() : TString("same "+ drawOpt).Data());
                 if((TString)obj->GetTitle()!="") combinedLegend->AddEntry(obj->GetName(),obj->GetTitle(), drawOpt);
                 j++;
