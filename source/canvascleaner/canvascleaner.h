@@ -14,6 +14,7 @@
 #include "TH2.h"
 #include "TGraph.h"
 #include "TMultiGraph.h"
+#include "TGraphAsymmErrors.h"
 #include "TF1.h"
 #include "TTree.h"
 #include "TObjArray.h"
