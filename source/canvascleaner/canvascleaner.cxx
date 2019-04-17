@@ -140,7 +140,7 @@ TCanvas* canvascleaner(TString card, int which, int total)
         }
         else
         {
-            tuple->Draw(var+">>histogram_"+var);
+            tuple->Draw(var+">>histogram_"+var,cond);
             TH1D* histogram = (TH1D*)gROOT->FindObject("histogram_"+var);
             histogram->SetDirectory(0);
             histogram->Draw("h");
@@ -381,7 +381,7 @@ TCanvas* canvascombiner(TObjArray* canArray, TString card)
                 //((TH1D*)obj)->Draw(i==0 && j==0 ? drawOpt : drawOpt + " same");
                 if(i==0 && j==0) ((TH1D*)obj)->Draw();
                 else ((TH1D*)obj)->Draw("same");
-                if((TString)obj->GetTitle()!="") combinedLegend->AddEntry(obj->GetName(),obj->GetTitle(), drawOpt);
+                if((TString)obj->GetTitle()!="") combinedLegend->AddEntry(obj->GetName(),obj->GetTitle(), "L");
                 j++;
             }
 
