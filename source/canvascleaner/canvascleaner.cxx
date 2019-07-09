@@ -9,11 +9,15 @@ int main(int argc, char* argv[] )
 
     TString masterCard = "";
 
-    for (int i=0; i<argc; i++)
+    for (int i=1; i<argc; i++)
     {
         TString card = string(argv[i]);
-        if(card.EndsWith(".dat")) canvas = canvascleaner(card,i,argc);
-        if(argc > 2 && canvas)
+        if(card.EndsWith(".dat"))
+        {
+            canvas = canvascleaner(card,i,argc);
+            if(masterCard=="") masterCard = card;
+        }
+        if(/*argc > 2 && */canvas)
         {
             canvas->SetName(TString(canvas->GetName())+"_"+TString::Itoa(i,10));
             //Following two lines specific to overlaying masses
@@ -23,12 +27,12 @@ int main(int argc, char* argv[] )
             {
                 cout << "pushing back " << canvas->GetName() << endl;
                 canArray->Add(canvas->Clone());
-                if(masterCard=="") masterCard = card;
             }
         }
+        else if(argc == 2) masterCard = card;
     }
 
-    if(argc > 2 && canArray->GetEntries() > 1) canvas = canvascombiner(canArray,masterCard);
+    /*if(argc > 2 && canArray->GetEntries() > 1)*/ canvas = canvascombiner(canArray,masterCard);
 
     TEnv env(masterCard);
 
@@ -140,8 +144,8 @@ TCanvas* canvascleaner(TString card, int which, int total)
         }
         else
         {
-            tuple->Draw(var+">>histogram_"+var);
-            TH1D* histogram = (TH1D*)gROOT->FindObject("histogram_"+var);
+            tuple->Draw(var+">>"+env.GetValue("hist","histogram_"+TString::Itoa(which,10))+env.GetValue("binning",""),cond);
+            TH1D* histogram = (TH1D*)gROOT->FindObject(env.GetValue("hist","histogram_"+TString::Itoa(which,10)));
             histogram->SetDirectory(0);
             histogram->Draw("h");
         }
@@ -159,6 +163,12 @@ TCanvas* canvascleaner(TString card, int which, int total)
 
     canvas->UseCurrentStyle();
 
+    /*
+    gPad->SetLogx(env.GetValue("logx",0));
+    gPad->SetLogy(env.GetValue("logy",0));
+    canvas->Modified();
+    */
+
     TObject *obj;
    
     canvas->GetListOfPrimitives()->ls();
@@ -175,7 +185,8 @@ TCanvas* canvascleaner(TString card, int which, int total)
             ((TH1D*)obj)->SetDirectory(0);
 
             if(env.Defined("rebin")) ((TH1D*)obj)->Rebin((int)env.GetValue("rebin",1));
-            if(env.Defined("scale")) ((TH1D*)obj)->Scale((int)env.GetValue("scale",1.));
+            if(env.Defined("normalize")) ((TH1D*)obj)->Scale(1./((TH1D*)obj)->Integral());
+            if(env.Defined("scale")) ((TH1D*)obj)->Scale(env.GetValue("scale",1.));
             if(env.Defined("title")) ((TH1D*)obj)->SetTitle(env.GetValue("title",""));
             if(env.Defined("titlex")) ((TH1D*)obj)->GetXaxis()->SetTitle(env.GetValue("titlex",""));
             if(env.Defined("titley")) ((TH1D*)obj)->GetYaxis()->SetTitle(env.GetValue("titley",""));
@@ -216,6 +227,7 @@ TCanvas* canvascleaner(TString card, int which, int total)
         }
         else if(obj->InheritsFrom("TMultiGraph"))
         {
+            int whichMgDweller = 0;
             TGraph* mgDweller = 0;
 	    TIter mgNext(((TMultiGraph*)obj)->GetListOfGraphs());
 	    while ((mgDweller=(TGraph*)mgNext()))
@@ -240,8 +252,8 @@ TCanvas* canvascleaner(TString card, int which, int total)
 		{
 		    if(((TString)env.GetValue("linecolor","")).Contains("auto"))
 		    {
-			((TGraph*)mgDweller)->SetLineColor(gStyle->GetColorPalette(which*gStyle->GetNumberOfColors()/total));
-			((TGraph*)mgDweller)->SetMarkerColor(gStyle->GetColorPalette(which*gStyle->GetNumberOfColors()/total));
+			((TGraph*)mgDweller)->SetLineColor(gStyle->GetColorPalette((which+whichMgDweller)*gStyle->GetNumberOfColors()/(total + ((TMultiGraph*)obj)->GetListOfGraphs()->GetEntries())));
+			((TGraph*)mgDweller)->SetMarkerColor(gStyle->GetColorPalette((which+whichMgDweller)*gStyle->GetNumberOfColors()/(total + ((TMultiGraph*)obj)->GetListOfGraphs()->GetEntries())));
 		    }
 		    else ((TGraph*)mgDweller)->SetLineColor((int)env.GetValue("linecolor",1));
 		}
@@ -255,6 +267,7 @@ TCanvas* canvascleaner(TString card, int which, int total)
 		canvas->Modified();
 		canvas->Update();
 
+                whichMgDweller++;
 		i++;
 
             }
@@ -299,6 +312,7 @@ TCanvas* canvascleaner(TString card, int which, int total)
             ((TGraph*)obj)->GetXaxis()->SetMoreLogLabels(env.GetValue("moreLogLabelsx",0)==1);
             ((TGraph*)obj)->GetXaxis()->SetNoExponent(env.GetValue("noExponentx",0)==1);
 
+            //((TGraph*)obj)->Draw(TString(env.GetValue("drawoption","")) + " A");
             canvas->Modified();
             canvas->Update();
 
@@ -379,9 +393,9 @@ TCanvas* canvascombiner(TObjArray* canArray, TString card)
                 combinedCanvas->cd();
                 TString drawOpt = ((TH1D*)obj)->GetDrawOption();
                 //((TH1D*)obj)->Draw(i==0 && j==0 ? drawOpt : drawOpt + " same");
-                if(i==0 && j==0) ((TH1D*)obj)->Draw();
-                else ((TH1D*)obj)->Draw("same");
-                if((TString)obj->GetTitle()!="") combinedLegend->AddEntry(obj->GetName(),obj->GetTitle(), drawOpt);
+                if(i==0 && j==0) ((TH1D*)obj)->Draw("hp");
+                else ((TH1D*)obj)->Draw("hp same");
+                if((TString)obj->GetTitle()!="") combinedLegend->AddEntry(obj->GetName(),obj->GetTitle(), "lp");
                 j++;
             }
 
@@ -408,10 +422,21 @@ TCanvas* canvascombiner(TObjArray* canArray, TString card)
                 //newName = "M_{LQ} = " + TString(canvas->GetName()).ReplaceAll("canvas_","") + " GeV";
                 cout << "TGraph: " << obj->GetName() << " --> " << newName << endl;
                 ((TGraph*)obj)->SetName(newName);
+                cout << "the y-title is " << ((TGraph*)obj)->GetYaxis()->GetTitle() << endl;
                 combinedCanvas->cd();
                 TString drawOpt = ((TGraph*)obj)->GetDrawOption();
-                if(i==0 && j==0) ((TGraph*)obj)->Draw();
-                else ((TGraph*)obj)->Draw("same");
+                if(drawOpt=="")
+                {
+                    cout << "the drawoption is blank (= " << ((TGraph*)obj)->GetDrawOption() << "); going to use default..." << endl;
+                    ((TGraph*)obj)->GetN() < 2 ? drawOpt = "P" : drawOpt = "L";
+                }
+                if(i==0 && j==0) ((TGraph*)obj)->Draw(drawOpt + " A");
+                else
+                {
+                    ((TGraph*)obj)->GetXaxis()->SetTitle("");
+                    ((TGraph*)obj)->GetYaxis()->SetTitle("");
+                    ((TGraph*)obj)->Draw( drawOpt + " same");
+                }
                 if((TString)obj->GetTitle()!="") combinedLegend->AddEntry(obj->GetName(),obj->GetTitle(), drawOpt);
                 j++;
             }
