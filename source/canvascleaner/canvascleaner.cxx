@@ -49,6 +49,7 @@ int main(int argc, char* argv[] )
     else if(atlas=="Preliminary")           ATLASLabel(atlasx,atlasy,"Preliminary");
     else if(atlas=="Simulation")            ATLASLabel(atlasx,atlasy,"Simulation");
 
+    //Add up to 7 TLatex messages
     TLatex latex;
     latex.SetTextFont(42);
     latex.SetTextColor(1);
@@ -60,6 +61,16 @@ int main(int argc, char* argv[] )
     if(env.Defined("subsubsubsublatex")) latex.DrawLatexNDC(env.GetValue("subsubsubsublatexx",0.6), env.GetValue("subsubsubsublatexy",0.75), env.GetValue("subsubsubsublatex","Uhmm"));
     if(env.Defined("subsubsubsubsublatex")) latex.DrawLatexNDC(env.GetValue("subsubsubsubsublatexx",0.6), env.GetValue("subsubsubsubsublatexy",0.75), env.GetValue("subsubsubsubsublatex","Uhmmm"));
     if(env.Defined("subsubsubsubsubsublatex")) latex.DrawLatexNDC(env.GetValue("subsubsubsubsubsublatexx",0.6), env.GetValue("subsubsubsubsubsublatexy",0.75), env.GetValue("subsubsubsubsubsublatex","Uhmmmm"));
+
+    //Add TLines all over the place
+    if(env.Defined("tlineminx"))
+    {
+        TLine tline;
+        tline.SetLineColor(env.GetValue("tlinecolor",1));
+        tline.SetLineStyle(env.GetValue("tlinestyle",1));
+        tline.SetLineWidth(env.GetValue("tlinewidth",0.7));
+        tline.DrawLineNDC(env.GetValue("tlineminx",0.),env.GetValue("tlineminy",0.),env.GetValue("tlinemaxx",0.5),env.GetValue("tlinemaxy",0.5));
+    }
 
     TString write = masterCard;
     write.ReplaceAll(".dat",".root");

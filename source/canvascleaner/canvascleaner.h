@@ -23,6 +23,7 @@
 #include "TLatex.h"
 #include "TObject.h"
 #include "TLegend.h"
+#include "TLine.h"
 #include "TCanvas.h"
 
 #include "AtlasStyle.h"
