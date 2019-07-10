@@ -71,6 +71,22 @@ int main(int argc, char* argv[] )
         tline.SetLineWidth(env.GetValue("tlinewidth",0.7));
         tline.DrawLineNDC(env.GetValue("tlineminx",0.),env.GetValue("tlineminy",0.),env.GetValue("tlinemaxx",0.5),env.GetValue("tlinemaxy",0.5));
     }
+    if(env.Defined("subtlineminx"))
+    {
+        TLine subtline;
+        subtline.SetLineColor(env.GetValue("subtlinecolor",1));
+        subtline.SetLineStyle(env.GetValue("subtlinestyle",1));
+        subtline.SetLineWidth(env.GetValue("subtlinewidth",0.7));
+        subtline.DrawLineNDC(env.GetValue("subtlineminx",0.),env.GetValue("subtlineminy",0.),env.GetValue("subtlinemaxx",0.5),env.GetValue("subtlinemaxy",0.5));
+    }
+    if(env.Defined("subsubtlineminx"))
+    {
+        TLine subsubtline;
+        subsubtline.SetLineColor(env.GetValue("subsubtlinecolor",1));
+        subsubtline.SetLineStyle(env.GetValue("subsubtlinestyle",1));
+        subsubtline.SetLineWidth(env.GetValue("subsubtlinewidth",0.7));
+        subsubtline.DrawLineNDC(env.GetValue("subsubtlineminx",0.),env.GetValue("subsubtlineminy",0.),env.GetValue("subsubtlinemaxx",0.5),env.GetValue("subsubtlinemaxy",0.5));
+    }
 
     TString write = masterCard;
     write.ReplaceAll(".dat",".root");
