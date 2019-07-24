@@ -102,12 +102,14 @@ TCanvas* canvascleaner(TString card, int which, int total)
     TEnv env(card);
 
     TCanvas* canvas = 0;
+    int canvasx = env.GetValue("canvasx",800);
+    int canvasy = env.GetValue("canvasy",600);
 
     TFile* file = new TFile(env.GetValue("file",""),"read");
     if(file->IsZombie())
     {
         cout << "File " << env.GetValue("file","") << " does not exist!" << endl;
-        canvas = new TCanvas("canvas_"+TString(env.GetValue("name","")),"canvas_"+TString(env.GetValue("name","")),800,600);
+        canvas = new TCanvas("canvas_"+TString(env.GetValue("name","")),"canvas_"+TString(env.GetValue("name","")),canvasx,canvasy);
         return canvas; //exit(0);
     }
     else cout << "Opening file " << env.GetValue("file","") << endl;
@@ -115,7 +117,7 @@ TCanvas* canvascleaner(TString card, int which, int total)
     if(!file->Get(env.GetValue("name","")))
     {
         cout << "Object " << env.GetValue("name","") << " does not exist!" << endl;
-        canvas = new TCanvas("canvas_"+TString(env.GetValue("name","")),"canvas_"+TString(env.GetValue("name","")),800,600);
+        canvas = new TCanvas("canvas_"+TString(env.GetValue("name","")),"canvas_"+TString(env.GetValue("name","")),canvasx,canvasy);
         return canvas; //exit(0);
     }
     else if(file->Get(env.GetValue("name",""))->InheritsFrom("TCanvas"))
@@ -129,28 +131,28 @@ TCanvas* canvascleaner(TString card, int which, int total)
         cout << "Found histogram " << env.GetValue("name","") << endl;
         TH1D* histogram = (TH1D*)file->Get(env.GetValue("name",""))->Clone();
         histogram->SetDirectory(0);
-        canvas = new TCanvas("canvas_"+TString(env.GetValue("name","")),"canvas_"+TString(env.GetValue("name","")),800,600);
+        canvas = new TCanvas("canvas_"+TString(env.GetValue("name","")),"canvas_"+TString(env.GetValue("name","")),canvasx,canvasy);
         histogram->Draw("h");
     }
     else if(file->Get(env.GetValue("name",""))->InheritsFrom("TGraph"))
     {
         cout << "Found graph " << env.GetValue("name","") << endl;
         TGraph* graph = (TGraph*)file->Get(env.GetValue("name",""))->Clone();
-        canvas = new TCanvas("canvas_"+TString(env.GetValue("name","")),"canvas_"+TString(env.GetValue("name","")),800,600);
+        canvas = new TCanvas("canvas_"+TString(env.GetValue("name","")),"canvas_"+TString(env.GetValue("name","")),canvasx,canvasy);
         graph->Draw("apl");
     }
     else if(file->Get(env.GetValue("name",""))->InheritsFrom("TMultiGraph"))
     {
         cout << "Found multigraph " << env.GetValue("name","") << endl;
         TMultiGraph* mg = (TMultiGraph*)file->Get(env.GetValue("name",""))->Clone();
-        canvas = new TCanvas("canvas_"+TString(env.GetValue("name","")),"canvas_"+TString(env.GetValue("name","")),800,600);
+        canvas = new TCanvas("canvas_"+TString(env.GetValue("name","")),"canvas_"+TString(env.GetValue("name","")),canvasx,canvasy);
         mg->Draw("apl");
     }
     else if(file->Get(env.GetValue("name",""))->InheritsFrom("TTree"))
     {
         cout << "Found ntuple " << env.GetValue("name","") << endl;
         TTree* tuple = (TTree*)file->Get(env.GetValue("name",""))->Clone();
-        canvas = new TCanvas("canvas_"+TString(env.GetValue("name","")),"canvas_"+TString(env.GetValue("name","")),800,600);
+        canvas = new TCanvas("canvas_"+TString(env.GetValue("name","")),"canvas_"+TString(env.GetValue("name","")),canvasx,canvasy);
   
         TString var = env.GetValue("var","");
         TString cond = env.GetValue("cond","");
@@ -384,8 +386,12 @@ TCanvas* canvascleaner(TString card, int which, int total)
 
 TCanvas* canvascombiner(TObjArray* canArray, TString card)
 {
-    TCanvas* combinedCanvas = new TCanvas("combinedCanvas","combinedCanvas",800,600);
     TEnv env(card);
+
+    int canvasx = env.GetValue("canvasx",800);
+    int canvasy = env.GetValue("canvasy",600);
+
+    TCanvas* combinedCanvas = new TCanvas("combinedCanvas","combinedCanvas",canvasx,canvasy);
 
     TLegend* combinedLegend = new TLegend(env.GetValue("legendminx",0.22),env.GetValue("legendminy",0.7),env.GetValue("legendmaxx",0.42),env.GetValue("legendmaxy",0.9));
 
