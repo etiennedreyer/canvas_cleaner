@@ -44,10 +44,10 @@ int main(int argc, char* argv[] )
     double atlasx = env.GetValue("atlasx",0.2);
     double atlasy = env.GetValue("atlasy",0.85);
 
-    if     (atlas=="Work in Progress")      ATLASLabel(atlasx,atlasy,"Work in Progress");
-    else if(atlas=="Internal")              ATLASLabel(atlasx,atlasy,"Internal");
-    else if(atlas=="Preliminary")           ATLASLabel(atlasx,atlasy,"Preliminary");
-    else if(atlas=="Simulation")            ATLASLabel(atlasx,atlasy,"Simulation");
+    if     (atlas=="Work in Progress")      ATLASLabel(atlasx,atlasy,"Work in Progress",env.GetValue("atlassize",0.05));
+    else if(atlas=="Internal")              ATLASLabel(atlasx,atlasy,"Internal",env.GetValue("atlassize",0.05));
+    else if(atlas=="Preliminary")           ATLASLabel(atlasx,atlasy,"Preliminary",env.GetValue("atlassize",0.05));
+    else if(atlas=="Simulation")            ATLASLabel(atlasx,atlasy,"Simulation",env.GetValue("atlassize",0.05));
 
     //Add up to 7 TLatex messages
     TLatex latex;

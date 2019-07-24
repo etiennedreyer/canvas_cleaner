@@ -7,21 +7,23 @@
 #include "TMarker.h"
 
 
-void ATLASLabel(Double_t x,Double_t y,const char* text,Color_t color) 
+void ATLASLabel(Double_t x,Double_t y,const char* text,Double_t size) 
 {
-  TLatex l; //l.SetTextAlign(12); l.SetTextSize(tsize); 
+  TLatex l; //l.SetTextAlign(12); 
   l.SetNDC();
   l.SetTextFont(72);
-  l.SetTextColor(color);
+  l.SetTextSize(size);
+  l.SetTextColor(kBlack);
 
-  double delx = 0.115*696*gPad->GetWh()/(472*gPad->GetWw());
+  double delx = (size/0.05)*0.115*696*gPad->GetWh()/(472*gPad->GetWw());
 
   l.DrawLatex(x,y,"ATLAS");
   if (text) {
-    TLatex p; 
+    TLatex p;
     p.SetNDC();
     p.SetTextFont(42);
-    p.SetTextColor(color);
+    p.SetTextSize(size);
+    p.SetTextColor(kBlack);
     p.DrawLatex(x+delx,y,text);
     //    p.DrawLatex(x,y,"#sqrt{s}=900GeV");
   }
