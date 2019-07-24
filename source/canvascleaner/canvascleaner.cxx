@@ -393,6 +393,11 @@ TCanvas* canvascombiner(TObjArray* canArray, TString card)
 
     TCanvas* combinedCanvas = new TCanvas("combinedCanvas","combinedCanvas",canvasx,canvasy);
 
+    combinedCanvas->SetTopMargin(env.GetValue("margintop",0.05));
+    combinedCanvas->SetRightMargin(env.GetValue("marginright",0.05));
+    combinedCanvas->SetBottomMargin(env.GetValue("marginbottom",0.16));
+    combinedCanvas->SetLeftMargin(env.GetValue("marginleft",0.16));
+
     TLegend* combinedLegend = new TLegend(env.GetValue("legendminx",0.22),env.GetValue("legendminy",0.7),env.GetValue("legendmaxx",0.42),env.GetValue("legendmaxy",0.9));
 
     combinedLegend->SetNColumns(env.GetValue("legendcolumns",1));
