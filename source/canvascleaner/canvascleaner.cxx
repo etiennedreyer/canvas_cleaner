@@ -342,6 +342,9 @@ TCanvas* canvascleaner(TString card, int which, int total)
             ((TGraph*)obj)->GetXaxis()->SetMoreLogLabels(env.GetValue("moreLogLabelsx",0)==1);
             ((TGraph*)obj)->GetXaxis()->SetNoExponent(env.GetValue("noExponentx",0)==1);
 
+            ((TGraph*)obj)->GetYaxis()->SetMoreLogLabels(env.GetValue("moreLogLabelsy",0)==1);
+            ((TGraph*)obj)->GetYaxis()->SetNoExponent(env.GetValue("noExponenty",0)==1);
+
             //((TGraph*)obj)->Draw(TString(env.GetValue("drawoption","")) + " A");
             canvas->Modified();
             canvas->Update();
@@ -401,7 +404,7 @@ TCanvas* canvascombiner(TObjArray* canArray, TString card)
     TLegend* combinedLegend = new TLegend(env.GetValue("legendminx",0.22),env.GetValue("legendminy",0.7),env.GetValue("legendmaxx",0.42),env.GetValue("legendmaxy",0.9));
 
     combinedLegend->SetNColumns(env.GetValue("legendcolumns",1));
-    combinedLegend->SetBorderSize(0); combinedLegend->SetFillStyle(0); combinedLegend->SetTextFont(42); combinedLegend->SetTextSize(0.040);
+    combinedLegend->SetBorderSize(0); combinedLegend->SetFillStyle(0); combinedLegend->SetTextFont(42); combinedLegend->SetTextSize(env.GetValue("legendtextsize",0.040));
     if(env.Defined("legendmargin")) combinedLegend->SetMargin(env.GetValue("legendmargin",0.));
 
     double miny = 0.1;
