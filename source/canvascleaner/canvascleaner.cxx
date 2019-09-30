@@ -30,6 +30,11 @@ int main(int argc, char* argv[] )
             }
         }
         else if(argc == 2) masterCard = card;
+        else if(argc == 1)
+        {
+            cout << "please add path to at least one data card as argument" << endl;
+            exit(0);
+        }
     }
 
     /*if(argc > 2 && canArray->GetEntries() > 1)*/ canvas = canvascombiner(canArray,masterCard);
@@ -263,7 +268,7 @@ TCanvas* canvascleaner(TString card, int which, int total)
 	    while ((mgDweller=(TGraph*)mgNext()))
 	    {
 		cout << "graph: " << mgDweller->GetName() << endl;
-		if(env.Defined("title") && ((TGraph*)mgDweller)->GetTitle()!="") ((TGraph*)mgDweller)->SetTitle(env.GetValue("title",""));
+		if(env.Defined("title") && TString(((TGraph*)mgDweller)->GetTitle())!="") ((TGraph*)mgDweller)->SetTitle(env.GetValue("title",""));
 		if(env.Defined("titlex")) ((TGraph*)mgDweller)->GetXaxis()->SetTitle(env.GetValue("titlex",""));
 		if(env.Defined("titley")) ((TGraph*)mgDweller)->GetYaxis()->SetTitle(env.GetValue("titley",""));
                 if(env.Defined("titlesizex")) ((TGraph*)mgDweller)->GetXaxis()->SetTitleSize(env.GetValue("titlesizex",0.05));
@@ -305,7 +310,7 @@ TCanvas* canvascleaner(TString card, int which, int total)
         else if(obj->InheritsFrom("TGraph"))
         {
             cout << "graph: " << obj->GetName() << endl;
-            if(env.Defined("title") && ((TGraph*)obj)->GetTitle()!="") ((TGraph*)obj)->SetTitle(env.GetValue("title",""));
+            if(env.Defined("title") && TString(((TGraph*)obj)->GetTitle())!="") ((TGraph*)obj)->SetTitle(env.GetValue("title",""));
             if(env.Defined("titlex")) ((TGraph*)obj)->GetXaxis()->SetTitle(env.GetValue("titlex",""));
             if(env.Defined("titley")) ((TGraph*)obj)->GetYaxis()->SetTitle(env.GetValue("titley",""));
             if(env.Defined("titlesizex")) ((TGraph*)obj)->GetXaxis()->SetTitleSize(env.GetValue("titlesizex",0.05));
@@ -406,9 +411,6 @@ TCanvas* canvascombiner(TObjArray* canArray, TString card)
     combinedLegend->SetNColumns(env.GetValue("legendcolumns",1));
     combinedLegend->SetBorderSize(0); combinedLegend->SetFillStyle(0); combinedLegend->SetTextFont(42); combinedLegend->SetTextSize(env.GetValue("legendtextsize",0.040));
     if(env.Defined("legendmargin")) combinedLegend->SetMargin(env.GetValue("legendmargin",0.));
-
-    double miny = 0.1;
-    double maxy = 1000;
 
     TIter canIter(canArray);
 
@@ -529,7 +531,6 @@ void canvaswriter(TCanvas* canvas, TString outName)
     TObject *obj;
     TIter objIter((TObjArray*)canvas->GetListOfPrimitives());
 
-    int j=0;
     while ((obj = objIter()))
     {
         if (obj->IsA()->InheritsFrom("TH1") || obj->IsA()->InheritsFrom("TGraph"))

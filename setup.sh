@@ -1,6 +1,6 @@
 setupATLAS
-lsetup root
-asetup AnalysisBase,21.2.27,here
+lsetup "root 6.14.04-x86_64-slc6-gcc62-opt"
+#asetup AnalysisBase,21.2.27,here
 
 #Build the project
 mkdir -p build
@@ -14,4 +14,4 @@ make
 #Ready to run
 cd ..
 echo
-echo 'canvascleaner ready to run using ./build/x86_64-slc6-gcc62-opt/bin/canvascleaner (or ./build/canvascleaner if local)'
+echo 'canvascleaner ready to run using ./build/x86_64-centos7-gcc62-opt/bin/canvascleaner (or ./build/canvascleaner if local)'
