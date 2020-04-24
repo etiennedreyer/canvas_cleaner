@@ -1,6 +1,7 @@
 setupATLAS
-lsetup "root 6.14.04-x86_64-slc6-gcc62-opt"
-#asetup AnalysisBase,21.2.27,here
+#lsetup "root 6.14.04-x86_64-slc6-gcc62-opt"
+asetup AnalysisBase,21.2.27,here
+#lsetup cmake
 
 #Build the project
 mkdir -p build
