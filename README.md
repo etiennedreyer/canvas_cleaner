@@ -1,6 +1,7 @@
 Set it up:
 ```
 source setup.sh
+source build.sh #first time
 ```
 Make a card. The minimal contents of, say, `mycard.dat` is as follows:
 ```
@@ -9,7 +10,7 @@ name: name_of_TH1D_or_TGraph_or_TCanvas_or_TMultiGraph_or_TTree_etc
 ```
 Then you can run by
 ```
-./build/x86_64-slc6-gcc62-opt/bin/canvascleaner  mycard.dat
+./build/canvascleaner  path/to/card.dat
 ```
 Several config fields are supported for formatting the output plot. See `data/card.dat` for some ideas.
 
