@@ -110,55 +110,20 @@ TCanvas* canvascleaner(TString card, int which, int total)
     int canvasx = env.GetValue("canvasx",800);
     int canvasy = env.GetValue("canvasy",600);
 
-    TFile* file = new TFile(env.GetValue("file",""),"read");
-    if(file->IsZombie())
+    if(TString(env.GetValue("file","")).EndsWith(".txt"))
     {
-        cout << "File " << env.GetValue("file","") << " does not exist!" << endl;
-        canvas = new TCanvas("canvas_"+TString(env.GetValue("name","")),"canvas_"+TString(env.GetValue("name","")),canvasx,canvasy);
-        return canvas; //exit(0);
-    }
-    else cout << "Opening file " << env.GetValue("file","") << endl;
+        TChain* chain = new TChain(env.GetValue("name",""));
+        string line;
+        ifstream txtfile(env.GetValue("file",""));
+        while(getline(txtfile,line))
+        {
+            chain->Add(TString(line));
+        }
+        txtfile.close();
 
-    if(!file->Get(env.GetValue("name","")))
-    {
-        cout << "Object " << env.GetValue("name","") << " does not exist!" << endl;
+        cout << "Built TChain from list of TTree objects called " << env.GetValue("name","") << endl;
         canvas = new TCanvas("canvas_"+TString(env.GetValue("name","")),"canvas_"+TString(env.GetValue("name","")),canvasx,canvasy);
-        return canvas; //exit(0);
-    }
-    else if(file->Get(env.GetValue("name",""))->InheritsFrom("TCanvas"))
-    {
-        cout << "Found canvas " << env.GetValue("name","") << endl;
-        canvas = (TCanvas*)file->Get(env.GetValue("name",""))->Clone();
-        file->Close();
-    }
-    else if(file->Get(env.GetValue("name",""))->InheritsFrom("TH1"))
-    {
-        cout << "Found histogram " << env.GetValue("name","") << endl;
-        TH1D* histogram = (TH1D*)file->Get(env.GetValue("name",""))->Clone();
-        histogram->SetDirectory(0);
-        canvas = new TCanvas("canvas_"+TString(env.GetValue("name","")),"canvas_"+TString(env.GetValue("name","")),canvasx,canvasy);
-        histogram->Draw("h");
-    }
-    else if(file->Get(env.GetValue("name",""))->InheritsFrom("TGraph"))
-    {
-        cout << "Found graph " << env.GetValue("name","") << endl;
-        TGraph* graph = (TGraph*)file->Get(env.GetValue("name",""))->Clone();
-        canvas = new TCanvas("canvas_"+TString(env.GetValue("name","")),"canvas_"+TString(env.GetValue("name","")),canvasx,canvasy);
-        graph->Draw("apl");
-    }
-    else if(file->Get(env.GetValue("name",""))->InheritsFrom("TMultiGraph"))
-    {
-        cout << "Found multigraph " << env.GetValue("name","") << endl;
-        TMultiGraph* mg = (TMultiGraph*)file->Get(env.GetValue("name",""))->Clone();
-        canvas = new TCanvas("canvas_"+TString(env.GetValue("name","")),"canvas_"+TString(env.GetValue("name","")),canvasx,canvasy);
-        mg->Draw("apl");
-    }
-    else if(file->Get(env.GetValue("name",""))->InheritsFrom("TTree"))
-    {
-        cout << "Found ntuple " << env.GetValue("name","") << endl;
-        TTree* tuple = (TTree*)file->Get(env.GetValue("name",""))->Clone();
-        canvas = new TCanvas("canvas_"+TString(env.GetValue("name","")),"canvas_"+TString(env.GetValue("name","")),canvasx,canvasy);
-  
+
         TString var = env.GetValue("var","");
         TString cond = env.GetValue("cond","");
 
@@ -166,23 +131,103 @@ TCanvas* canvascleaner(TString card, int which, int total)
 
         if(var=="")
         {
-            cout << "No var provided to draw this ntuple!" << endl;
+            cout << "No var provided to draw this chain!" << endl;
             exit(0);
         }
         if(var.Contains(":"))
         {
-            int n = tuple->Draw(var,cond,"goff");
+            int n = chain->Draw(var,cond,"goff");
             cout << "n = " << n << endl;
-            TGraph* graph = new TGraph(n,tuple->GetVal(1),tuple->GetVal(0));
+            TGraph* graph = new TGraph(n,chain->GetVal(1),chain->GetVal(0));
             graph->SetName("graph_"+TString(env.GetValue("name","")));
             graph->Draw("apl");
         }
         else
         {
-            tuple->Draw(var+">>"+env.GetValue("hist","histogram_"+TString::Itoa(which,10))+env.GetValue("binning",""),cond);
+            chain->Draw(var+">>"+env.GetValue("hist","histogram_"+TString::Itoa(which,10))+env.GetValue("binning",""),cond);
             TH1D* histogram = (TH1D*)gROOT->FindObject(env.GetValue("hist","histogram_"+TString::Itoa(which,10)));
             histogram->SetDirectory(0);
+            histogram->Draw("hist");
+        }
+    }
+
+    else
+    {
+
+        TFile* file = new TFile(env.GetValue("file",""),"read");
+        if(file->IsZombie())
+        {
+            cout << "File " << env.GetValue("file","") << " does not exist!" << endl;
+            canvas = new TCanvas("canvas_"+TString(env.GetValue("name","")),"canvas_"+TString(env.GetValue("name","")),canvasx,canvasy);
+            return canvas; //exit(0);
+        }
+        else cout << "Opening file " << env.GetValue("file","") << endl;
+
+        if(!file->Get(env.GetValue("name","")))
+        {
+            cout << "Object " << env.GetValue("name","") << " does not exist!" << endl;
+            canvas = new TCanvas("canvas_"+TString(env.GetValue("name","")),"canvas_"+TString(env.GetValue("name","")),canvasx,canvasy);
+            return canvas; //exit(0);
+        }
+        else if(file->Get(env.GetValue("name",""))->InheritsFrom("TCanvas"))
+        {
+            cout << "Found canvas " << env.GetValue("name","") << endl;
+            canvas = (TCanvas*)file->Get(env.GetValue("name",""))->Clone();
+            file->Close();
+        }
+        else if(file->Get(env.GetValue("name",""))->InheritsFrom("TH1"))
+        {
+            cout << "Found histogram " << env.GetValue("name","") << endl;
+            TH1D* histogram = (TH1D*)file->Get(env.GetValue("name",""))->Clone();
+            histogram->SetDirectory(0);
+            canvas = new TCanvas("canvas_"+TString(env.GetValue("name","")),"canvas_"+TString(env.GetValue("name","")),canvasx,canvasy);
             histogram->Draw("h");
+        }
+        else if(file->Get(env.GetValue("name",""))->InheritsFrom("TGraph"))
+        {
+            cout << "Found graph " << env.GetValue("name","") << endl;
+            TGraph* graph = (TGraph*)file->Get(env.GetValue("name",""))->Clone();
+            canvas = new TCanvas("canvas_"+TString(env.GetValue("name","")),"canvas_"+TString(env.GetValue("name","")),canvasx,canvasy);
+            graph->Draw("apl");
+        }
+        else if(file->Get(env.GetValue("name",""))->InheritsFrom("TMultiGraph"))
+        {
+            cout << "Found multigraph " << env.GetValue("name","") << endl;
+            TMultiGraph* mg = (TMultiGraph*)file->Get(env.GetValue("name",""))->Clone();
+            canvas = new TCanvas("canvas_"+TString(env.GetValue("name","")),"canvas_"+TString(env.GetValue("name","")),canvasx,canvasy);
+            mg->Draw("apl");
+        }
+        else if(file->Get(env.GetValue("name",""))->InheritsFrom("TTree"))
+        {
+            cout << "Found ntuple " << env.GetValue("name","") << endl;
+            TTree* tuple = (TTree*)file->Get(env.GetValue("name",""))->Clone();
+            canvas = new TCanvas("canvas_"+TString(env.GetValue("name","")),"canvas_"+TString(env.GetValue("name","")),canvasx,canvasy);
+      
+            TString var = env.GetValue("var","");
+            TString cond = env.GetValue("cond","");
+
+            if(env.Defined("var")) var = env.GetValue("var","");
+
+            if(var=="")
+            {
+                cout << "No var provided to draw this ntuple!" << endl;
+                exit(0);
+            }
+            if(var.Contains(":"))
+            {
+                int n = tuple->Draw(var,cond,"goff");
+                cout << "n = " << n << endl;
+                TGraph* graph = new TGraph(n,tuple->GetVal(1),tuple->GetVal(0));
+                graph->SetName("graph_"+TString(env.GetValue("name","")));
+                graph->Draw("apl");
+            }
+            else
+            {
+                tuple->Draw(var+">>"+env.GetValue("hist","histogram_"+TString::Itoa(which,10))+env.GetValue("binning",""),cond);
+                TH1D* histogram = (TH1D*)gROOT->FindObject(env.GetValue("hist","histogram_"+TString::Itoa(which,10)));
+                histogram->SetDirectory(0);
+                histogram->Draw("hist");
+            }
         }
     }
 
@@ -220,7 +265,7 @@ TCanvas* canvascleaner(TString card, int which, int total)
             ((TH1D*)obj)->SetDirectory(0);
 
             if(env.Defined("rebin")) ((TH1D*)obj)->Rebin((int)env.GetValue("rebin",1));
-            if(env.Defined("normalize")) ((TH1D*)obj)->Scale(1./((TH1D*)obj)->Integral());
+            if(env.Defined("normalize")) if(env.GetValue("normalize",0)==1) ((TH1D*)obj)->Scale(1./((TH1D*)obj)->Integral());
             if(env.Defined("scale")) ((TH1D*)obj)->Scale(env.GetValue("scale",1.));
             if(env.Defined("title")) ((TH1D*)obj)->SetTitle(env.GetValue("title",""));
             if(env.Defined("titlex")) ((TH1D*)obj)->GetXaxis()->SetTitle(env.GetValue("titlex",""));
@@ -437,9 +482,9 @@ TCanvas* canvascombiner(TObjArray* canArray, TString card)
                 combinedCanvas->cd();
                 TString drawOpt = ((TH1D*)obj)->GetDrawOption();
                 //((TH1D*)obj)->Draw(i==0 && j==0 ? drawOpt : drawOpt + " same");
-                if(i==0 && j==0) ((TH1D*)obj)->Draw("hp");
-                else ((TH1D*)obj)->Draw("hp same");
-                if((TString)obj->GetTitle()!="") combinedLegend->AddEntry(obj->GetName(),obj->GetTitle(), "lp");
+                if(i==0 && j==0) ((TH1D*)obj)->Draw("hist");
+                else ((TH1D*)obj)->Draw("hist same");
+                if((TString)obj->GetTitle()!="") combinedLegend->AddEntry(obj->GetName(),obj->GetTitle(), "l");
                 j++;
             }
 

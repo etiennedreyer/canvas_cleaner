@@ -4,6 +4,7 @@
 #include <stdlib.h>
 #include <string>
 #include <iostream>
+#include <fstream>
 #include <vector>
 
 #include <TStyle.h>
@@ -17,6 +18,7 @@
 #include "TGraphAsymmErrors.h"
 #include "TF1.h"
 #include "TTree.h"
+#include "TChain.h"
 #include "TObjArray.h"
 #include "TClass.h"
 #include "TMath.h"
